@@ -1,0 +1,73 @@
+name: AIFinderHelper
+options:
+  bundleIdPrefix: com.aifinderhelper
+  deploymentTarget:
+    macOS: "11.0"
+  xcodeVersion: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "11.0"
+    DEVELOPMENT_TEAM: "PHWLZKRBH6"
+    CODE_SIGN_STYLE: "Automatic"
+    CODE_SIGN_IDENTITY: "Apple Development"
+
+targets:
+  AIFinderHelper:
+    type: application
+    platform: macOS
+    sources:
+      - path: AIFinderHelper
+        excludes:
+          - "*.entitlements"
+    info:
+      path: AIFinderHelper/Info.plist
+      properties:
+        LSUIElement: true
+    entitlements:
+      path: AIFinderHelper/AIFinderHelper.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aifinderhelper.app
+        PRODUCT_NAME: AI Finder Helper
+        INFOPLIST_FILE: AIFinderHelper/Info.plist
+        CODE_SIGN_ENTITLEMENTS: AIFinderHelper/AIFinderHelper.entitlements
+        ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: "YES"
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
+    dependencies:
+      - target: FinderExtension
+
+  FinderExtension:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: FinderExtension
+        excludes:
+          - "*.entitlements"
+      # Share model and service files from main app
+      - path: AIFinderHelper/Models
+      - path: AIFinderHelper/Services
+    info:
+      path: FinderExtension/Info.plist
+      properties:
+        CFBundleDisplayName: "AI Finder Extension"
+        CFBundlePackageType: "XPC!"
+        LSMinimumSystemVersion: "$(MACOSX_DEPLOYMENT_TARGET)"
+        NSExtension:
+          NSExtensionAttributes: {}
+          NSExtensionPointIdentifier: "com.apple.FinderSync"
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).FinderSyncExtension"
+    entitlements:
+      path: FinderExtension/FinderExtension.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aifinderhelper.app.FinderExtension
+        PRODUCT_NAME: FinderExtension
+        INFOPLIST_FILE: FinderExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: FinderExtension/FinderExtension.entitlements
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks @executable_path/../../../../Frameworks"
+        SKIP_INSTALL: "YES"
+    dependencies:
+      - sdk: FinderSync.framework

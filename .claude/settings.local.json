@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(brew install:*)",
+      "Bash(xcodegen generate:*)",
+      "Bash(xcodebuild:*)",
+      "Bash(open:*)",
+      "Bash(pkill:*)",
+      "Bash(log show:*)",
+      "Bash(/usr/bin/log show:*)"
+    ]
+  }
+}
