@@ -2,7 +2,10 @@ import SwiftUI
 
 struct MenuBarView: View {
     @StateObject private var config = ConfigManager.shared
-    @State private var showingSettings = false
+
+    var onOpenSettings: (() -> Void)?
+    var onOpenOutputFolder: (() -> Void)?
+    var onOpenExtensionSettings: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -27,7 +30,7 @@ struct MenuBarView: View {
                     value: config.hasAPIKey ? "Configured" : "Not Set",
                     color: config.hasAPIKey ? .green : .red
                 )
-                
+
                 statusRow(
                     icon: "cpu",
                     label: "Model",
@@ -56,8 +59,7 @@ struct MenuBarView: View {
                 }
 
                 Button {
-                    showingSettings = true
-                    NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+                    onOpenSettings?()
                 } label: {
                     Label("Settings...", systemImage: "gear")
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -67,7 +69,7 @@ struct MenuBarView: View {
                 .padding(.vertical, 4)
 
                 Button {
-                    NSWorkspace.shared.open(AppConfig.outputURL)
+                    onOpenOutputFolder?()
                 } label: {
                     Label("Open Output Folder", systemImage: "folder")
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -79,7 +81,7 @@ struct MenuBarView: View {
                 Divider()
 
                 Button {
-                    showExtensionInstructions()
+                    onOpenExtensionSettings?()
                 } label: {
                     Label("Enable Finder Extension", systemImage: "puzzlepiece.extension")
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -117,28 +119,6 @@ struct MenuBarView: View {
                 .fontWeight(.medium)
         }
         .font(.callout)
-    }
-
-    private func showExtensionInstructions() {
-        let alert = NSAlert()
-        alert.messageText = "Enable Finder Extension"
-        alert.informativeText = """
-        To enable the AI Finder extension:
-
-        1. Open System Settings
-        2. Go to Privacy & Security → Extensions
-        3. Click Finder Extensions (or Added Extensions)
-        4. Enable "AI Finder Helper"
-
-        The extension will add a "Claude AI" menu to Finder's right-click context menu.
-        """
-        alert.alertStyle = .informational
-        alert.addButton(withTitle: "Open System Settings")
-        alert.addButton(withTitle: "OK")
-
-        if alert.runModal() == .alertFirstButtonReturn {
-            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.ExtensionsPreferences")!)
-        }
     }
 }
 

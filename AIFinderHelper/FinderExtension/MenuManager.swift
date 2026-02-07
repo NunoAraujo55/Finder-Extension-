@@ -31,7 +31,7 @@ final class MenuManager {
 
         for (action, tag) in actions {
             let item = NSMenuItem(
-                title: "\(action.icon) \(action.title)",
+                title: action.title,
                 action: #selector(handleAction(_:)),
                 keyEquivalent: ""
             )
@@ -43,7 +43,7 @@ final class MenuManager {
         menu.addItem(.separator())
 
         let settingsItem = NSMenuItem(
-            title: "\u{2699}\u{FE0F} Settings...",
+            title: "Settings...",
             action: #selector(openSettings(_:)),
             keyEquivalent: ""
         )
@@ -108,7 +108,7 @@ final class MenuManager {
         DispatchQueue.main.async {
             let alert = NSAlert()
             alert.messageText = "Processing..."
-            alert.informativeText = "\(action.icon) \(action.title)\nFile: \(fileName)\n\nThe result will open automatically when ready."
+            alert.informativeText = "\(action.title)\nFile: \(fileName)\n\nThe result will open automatically when ready."
             alert.alertStyle = .informational
             alert.addButton(withTitle: "OK")
             alert.runModal()
