@@ -1,23 +1,6 @@
 import Foundation
 
-struct ClaudeAPIError: Error, LocalizedError {
-    let message: String
-    let statusCode: Int?
-
-    var errorDescription: String? { message }
-
-    static func networkError(_ error: Error) -> ClaudeAPIError {
-        ClaudeAPIError(message: "Network error: \(error.localizedDescription)", statusCode: nil)
-    }
-
-    static func invalidResponse() -> ClaudeAPIError {
-        ClaudeAPIError(message: "Invalid response from API", statusCode: nil)
-    }
-
-    static func noAPIKey() -> ClaudeAPIError {
-        ClaudeAPIError(message: "No API key configured. Open Settings to add your key.", statusCode: nil)
-    }
-}
+// MARK: - Claude API Response Types
 
 struct ClaudeResponse: Codable {
     let id: String
@@ -53,11 +36,12 @@ struct ClaudeErrorResponse: Codable {
     }
 }
 
-final class ClaudeAPIService {
+// MARK: - Claude API Service
+
+final class ClaudeAPIService: AIServiceProtocol {
     static let shared = ClaudeAPIService()
 
     private let session: URLSession
-    private let configManager = ConfigManager.shared
 
     private init() {
         let config = URLSessionConfiguration.default
@@ -66,21 +50,17 @@ final class ClaudeAPIService {
         self.session = URLSession(configuration: config)
     }
 
-    func sendRequest(action: AIAction, content: String) async throws -> ClaudeResponse {
-        guard let apiKey = configManager.getAPIKey() else {
-            throw ClaudeAPIError.noAPIKey()
-        }
-
+    func sendRequest(action: AIAction, content: String, model: String, apiKey: String) async throws -> AIResponse {
         let prompt = action.buildPrompt(with: content)
 
-        var request = URLRequest(url: URL(string: AppConfig.apiEndpoint)!)
+        var request = URLRequest(url: URL(string: AppConfig.claudeAPIEndpoint)!)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(apiKey, forHTTPHeaderField: "x-api-key")
         request.setValue(AppConfig.anthropicVersion, forHTTPHeaderField: "anthropic-version")
 
         let body: [String: Any] = [
-            "model": configManager.selectedModel.rawValue,
+            "model": model,
             "max_tokens": AppConfig.maxTokens,
             "messages": [
                 ["role": "user", "content": prompt]
@@ -94,22 +74,27 @@ final class ClaudeAPIService {
         }
 
         guard let httpResponse = response as? HTTPURLResponse else {
-            throw ClaudeAPIError.invalidResponse()
+            throw AIServiceError.invalidResponse()
         }
 
         if httpResponse.statusCode == 200 {
-            return try JSONDecoder().decode(ClaudeResponse.self, from: data)
+            let claudeResponse = try JSONDecoder().decode(ClaudeResponse.self, from: data)
+            return AIResponse(
+                text: claudeResponse.text,
+                totalTokens: claudeResponse.totalTokens,
+                model: claudeResponse.model
+            )
         }
 
         if let errorResponse = try? JSONDecoder().decode(ClaudeErrorResponse.self, from: data) {
-            throw ClaudeAPIError(
+            throw AIServiceError(
                 message: errorResponse.error.message,
                 statusCode: httpResponse.statusCode
             )
         }
 
-        throw ClaudeAPIError(
-            message: "API returned status \(httpResponse.statusCode)",
+        throw AIServiceError(
+            message: "Claude API returned status \(httpResponse.statusCode)",
             statusCode: httpResponse.statusCode
         )
     }
@@ -128,14 +113,14 @@ final class ClaudeAPIService {
                    http.statusCode == 429 || (http.statusCode >= 500 && http.statusCode < 600) {
                     let delay = pow(2.0, Double(attempt))
                     try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-                    lastError = ClaudeAPIError(
+                    lastError = AIServiceError(
                         message: "Rate limited or server error",
                         statusCode: http.statusCode
                     )
                     continue
                 }
                 return (data, response)
-            } catch let error as ClaudeAPIError {
+            } catch let error as AIServiceError {
                 throw error
             } catch {
                 if attempt < maxAttempts - 1 {
@@ -143,11 +128,11 @@ final class ClaudeAPIService {
                     try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
                     lastError = error
                 } else {
-                    throw ClaudeAPIError.networkError(error)
+                    throw AIServiceError.networkError(error)
                 }
             }
         }
 
-        throw lastError.map { ClaudeAPIError.networkError($0) } ?? ClaudeAPIError.invalidResponse()
+        throw lastError.map { AIServiceError.networkError($0) } ?? AIServiceError.invalidResponse()
     }
 }

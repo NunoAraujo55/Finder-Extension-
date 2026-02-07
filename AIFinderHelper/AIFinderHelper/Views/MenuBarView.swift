@@ -11,7 +11,7 @@ struct MenuBarView: View {
         VStack(spacing: 0) {
             // Header
             HStack {
-                Image(systemName: "brain")
+                Image(systemName: config.selectedProvider.icon)
                     .font(.title2)
                     .foregroundColor(.accentColor)
                 Text("AI Finder Helper")
@@ -25,6 +25,13 @@ struct MenuBarView: View {
             // Status
             VStack(alignment: .leading, spacing: 8) {
                 statusRow(
+                    icon: "arrow.triangle.2.circlepath",
+                    label: "Provider",
+                    value: config.selectedProvider.displayName,
+                    color: .accentColor
+                )
+
+                statusRow(
                     icon: "key",
                     label: "API Key",
                     value: config.hasAPIKey ? "Configured" : "Not Set",
@@ -34,7 +41,7 @@ struct MenuBarView: View {
                 statusRow(
                     icon: "cpu",
                     label: "Model",
-                    value: config.selectedModel.displayName,
+                    value: config.currentModelDisplayName,
                     color: .secondary
                 )
 

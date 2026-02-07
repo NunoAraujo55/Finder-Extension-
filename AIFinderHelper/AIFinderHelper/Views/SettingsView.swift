@@ -10,6 +10,11 @@ struct SettingsView: View {
         case idle, saved, error(String)
     }
 
+    /// The provider for the currently selected model
+    private var currentProvider: AIProvider {
+        config.selectedModel.provider
+    }
+
     var body: some View {
         TabView {
             generalTab
@@ -27,85 +32,28 @@ struct SettingsView: View {
                     Label("About", systemImage: "info.circle")
                 }
         }
-        .frame(width: 480, height: 360)
+        .frame(width: 500, height: 440)
         .onAppear {
-            if let key = config.getAPIKey() {
-                apiKeyInput = key
-            }
+            loadKeyForCurrentProvider()
+        }
+        .onChange(of: config.selectedModel) { _ in
+            loadKeyForCurrentProvider()
         }
     }
 
     // MARK: - General Tab
 
     private var generalTab: some View {
-        Form {
-            Section {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Claude API Key")
-                        .font(.headline)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
 
-                    HStack {
-                        if showingKey {
-                            TextField("sk-ant-...", text: $apiKeyInput)
-                                .textFieldStyle(.roundedBorder)
-                                .font(.system(.body, design: .monospaced))
-                        } else {
-                            SecureField("sk-ant-...", text: $apiKeyInput)
-                                .textFieldStyle(.roundedBorder)
-                        }
-
-                        Button(action: { showingKey.toggle() }) {
-                            Image(systemName: showingKey ? "eye.slash" : "eye")
-                        }
-                        .help(showingKey ? "Hide key" : "Show key")
-                    }
-
-                    HStack {
-                        Button("Save Key") {
-                            saveAPIKey()
-                        }
-                        .disabled(apiKeyInput.trimmingCharacters(in: .whitespaces).isEmpty)
-
-                        if config.hasAPIKey {
-                            Button("Remove Key") {
-                                config.deleteAPIKey()
-                                apiKeyInput = ""
-                                saveStatus = .idle
-                            }
-                            .foregroundColor(.red)
-                        }
-
-                        Spacer()
-
-                        switch saveStatus {
-                        case .saved:
-                            Label("Saved", systemImage: "checkmark.circle.fill")
-                                .foregroundColor(.green)
-                                .font(.caption)
-                        case .error(let msg):
-                            Label(msg, systemImage: "xmark.circle.fill")
-                                .foregroundColor(.red)
-                                .font(.caption)
-                        case .idle:
-                            EmptyView()
-                        }
-                    }
-
-                    Text("Get your API key from console.anthropic.com")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-            }
-
-            Divider()
-
-            Section {
+                // Model Selection
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Model")
                         .font(.headline)
 
                     Picker("Model", selection: $config.selectedModel) {
-                        ForEach(ClaudeModel.allCases) { model in
+                        ForEach(AIModel.allCases) { model in
                             VStack(alignment: .leading) {
                                 Text(model.displayName)
                                 Text(model.description)
@@ -118,9 +66,64 @@ struct SettingsView: View {
                     .labelsHidden()
                     .pickerStyle(.radioGroup)
                 }
+
+                Divider()
+
+                // Dynamic API Key Section
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Image(systemName: currentProvider.icon)
+                            .foregroundColor(currentProvider == .claude ? .purple : .blue)
+                        Text("\(currentProvider.displayName) API Key")
+                            .font(.headline)
+                        Spacer()
+                        if config.hasAPIKey(for: currentProvider) {
+                            Image(systemName: "checkmark.circle.fill")
+                                .foregroundColor(.green)
+                                .font(.caption)
+                        }
+                    }
+
+                    HStack {
+                        if showingKey {
+                            TextField(currentProvider.keyPlaceholder, text: $apiKeyInput)
+                                .textFieldStyle(.roundedBorder)
+                                .font(.system(.body, design: .monospaced))
+                        } else {
+                            SecureField(currentProvider.keyPlaceholder, text: $apiKeyInput)
+                                .textFieldStyle(.roundedBorder)
+                        }
+
+                        Button(action: { showingKey.toggle() }) {
+                            Image(systemName: showingKey ? "eye.slash" : "eye")
+                        }
+                        .help(showingKey ? "Hide key" : "Show key")
+                    }
+
+                    HStack {
+                        Button("Save") { saveKey() }
+                            .disabled(apiKeyInput.trimmingCharacters(in: .whitespaces).isEmpty)
+
+                        if config.hasAPIKey(for: currentProvider) {
+                            Button("Remove") {
+                                config.deleteAPIKey(for: currentProvider)
+                                apiKeyInput = ""
+                                saveStatus = .idle
+                            }
+                            .foregroundColor(.red)
+                        }
+
+                        Spacer()
+                        saveStatusView
+                    }
+
+                    Text("Get your API key from \(currentProvider.keyHelpURL)")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
             }
+            .padding(20)
         }
-        .padding(20)
     }
 
     // MARK: - Usage Tab
@@ -148,8 +151,15 @@ struct SettingsView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 4) {
+                Text("Supported providers:")
+                    .font(.headline)
+                Text("Claude (Anthropic) and Gemini (Google)")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+
                 Text("Supported file types:")
                     .font(.headline)
+                    .padding(.top, 4)
                 Text("TXT, MD, CSV, JSON, XML, RTF, PDF, and code files")
                     .font(.caption)
                     .foregroundColor(.secondary)
@@ -157,7 +167,7 @@ struct SettingsView: View {
 
             Spacer()
 
-            Text("v1.0.0")
+            Text("v1.1.0")
                 .font(.caption)
                 .foregroundColor(.secondary)
         }
@@ -166,11 +176,33 @@ struct SettingsView: View {
 
     // MARK: - Helpers
 
-    private func saveAPIKey() {
+    @ViewBuilder
+    private var saveStatusView: some View {
+        switch saveStatus {
+        case .saved:
+            Label("Saved", systemImage: "checkmark.circle.fill")
+                .foregroundColor(.green)
+                .font(.caption)
+        case .error(let msg):
+            Label(msg, systemImage: "xmark.circle.fill")
+                .foregroundColor(.red)
+                .font(.caption)
+        case .idle:
+            EmptyView()
+        }
+    }
+
+    private func loadKeyForCurrentProvider() {
+        apiKeyInput = config.getAPIKey(for: currentProvider) ?? ""
+        showingKey = false
+        saveStatus = .idle
+    }
+
+    private func saveKey() {
         let key = apiKeyInput.trimmingCharacters(in: .whitespaces)
         guard !key.isEmpty else { return }
 
-        if config.setAPIKey(key) {
+        if config.setAPIKey(key, for: currentProvider) {
             saveStatus = .saved
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                 saveStatus = .idle

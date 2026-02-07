@@ -21,12 +21,16 @@
 		5E87FD96E90CD529D08B9D8B /* FileProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C63A1588BE28AE6689B4EF /* FileProcessor.swift */; };
 		62129CC90F5EABFC3498D33F /* ProcessingResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C453031667E38CFD538FD3 /* ProcessingResult.swift */; };
 		6637EEA8F1998EF3B6C06102 /* ClaudeAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC38C2DCFD0A8AD312C6496D /* ClaudeAPIService.swift */; };
+		6982E34228D9FF37CFEBD37C /* GeminiAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04F96D4AB8CA530BC29A6D0 /* GeminiAPIService.swift */; };
 		6D52FC6C2B79D3CD26801049 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D7956E1ACE1C6B67507CA702 /* Assets.xcassets */; };
+		6FD7BDE3D74B437F26391391 /* AIServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925FC45E6881C915E4039F7C /* AIServiceProtocol.swift */; };
 		734A2FDBF215D1D3B0E7DAAD /* ConfigManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B988B03D92EA6B7686D7708B /* ConfigManager.swift */; };
 		75D5779EF934BF9D21474876 /* AIFinderHelperApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB2F4ECDF33B78A859235A /* AIFinderHelperApp.swift */; };
+		7B1F74F7BA9AE272597BC5CD /* AIServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925FC45E6881C915E4039F7C /* AIServiceProtocol.swift */; };
 		9060A9AACDEFA7D7B6B4ACC4 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF6B6142E13E35FAA5036DB9 /* AppDelegate.swift */; };
 		9FD2162DF2450F8C5E4561AE /* FinderSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7910FC44F2C54B8387EA7D0 /* FinderSync.swift */; };
 		B6F2A46F6EF29FDFEB39B888 /* UsageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5318EC0688FCFCCD3166601 /* UsageView.swift */; };
+		CA35221DFA24B27A4D29E15A /* GeminiAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04F96D4AB8CA530BC29A6D0 /* GeminiAPIService.swift */; };
 		E5B21375FDA6D90D01C2C92C /* ConfigManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B988B03D92EA6B7686D7708B /* ConfigManager.swift */; };
 		F62B1B24C67E9DE75C695EB8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1561AEF4FE7FB624E099D58 /* SettingsView.swift */; };
 /* End PBXBuildFile section */
@@ -63,6 +67,7 @@
 		3C59476DCC63C49370D53D2E /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		58EA0901B9BA8190701532E3 /* MenuManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuManager.swift; sourceTree = "<group>"; };
 		5D751AEBD2CA088F8FE7118B /* FinderSync.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = FinderSync.framework; path = System/Library/Frameworks/FinderSync.framework; sourceTree = SDKROOT; };
+		925FC45E6881C915E4039F7C /* AIServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceProtocol.swift; sourceTree = "<group>"; };
 		A2EB2F4ECDF33B78A859235A /* AIFinderHelperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIFinderHelperApp.swift; sourceTree = "<group>"; };
 		A5318EC0688FCFCCD3166601 /* UsageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageView.swift; sourceTree = "<group>"; };
 		AF6B6142E13E35FAA5036DB9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -71,6 +76,7 @@
 		BC38C2DCFD0A8AD312C6496D /* ClaudeAPIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeAPIService.swift; sourceTree = "<group>"; };
 		C9C91D6BA9992EE42041FB9A /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		D7956E1ACE1C6B67507CA702 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E04F96D4AB8CA530BC29A6D0 /* GeminiAPIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiAPIService.swift; sourceTree = "<group>"; };
 		E7910FC44F2C54B8387EA7D0 /* FinderSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderSync.swift; sourceTree = "<group>"; };
 		EBC80847A1912632053B1A82 /* AIFinderHelper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AIFinderHelper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F1561AEF4FE7FB624E099D58 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -129,9 +135,11 @@
 		4D34E42BE49A98F71BD9AC40 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				925FC45E6881C915E4039F7C /* AIServiceProtocol.swift */,
 				BC38C2DCFD0A8AD312C6496D /* ClaudeAPIService.swift */,
 				B988B03D92EA6B7686D7708B /* ConfigManager.swift */,
 				B7C63A1588BE28AE6689B4EF /* FileProcessor.swift */,
+				E04F96D4AB8CA530BC29A6D0 /* GeminiAPIService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -268,11 +276,13 @@
 			files = (
 				2F78544A8767D74A0AD29F59 /* AIAction.swift in Sources */,
 				75D5779EF934BF9D21474876 /* AIFinderHelperApp.swift in Sources */,
+				7B1F74F7BA9AE272597BC5CD /* AIServiceProtocol.swift in Sources */,
 				9060A9AACDEFA7D7B6B4ACC4 /* AppDelegate.swift in Sources */,
 				6637EEA8F1998EF3B6C06102 /* ClaudeAPIService.swift in Sources */,
 				186B777860DF485D174E84E8 /* Config.swift in Sources */,
 				E5B21375FDA6D90D01C2C92C /* ConfigManager.swift in Sources */,
 				40717A0EF324A3A09C535062 /* FileProcessor.swift in Sources */,
+				CA35221DFA24B27A4D29E15A /* GeminiAPIService.swift in Sources */,
 				59E25F9EEE3564BC36124E4A /* MenuBarView.swift in Sources */,
 				01A342F8A84ECC3A4E1C6B02 /* ProcessingResult.swift in Sources */,
 				F62B1B24C67E9DE75C695EB8 /* SettingsView.swift in Sources */,
@@ -285,11 +295,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				5BEC51993A021BEC8CD014B7 /* AIAction.swift in Sources */,
+				6FD7BDE3D74B437F26391391 /* AIServiceProtocol.swift in Sources */,
 				05955AA70FE0D8FCB1688648 /* ClaudeAPIService.swift in Sources */,
 				4904A8C575A3043561F5F6DF /* Config.swift in Sources */,
 				734A2FDBF215D1D3B0E7DAAD /* ConfigManager.swift in Sources */,
 				5E87FD96E90CD529D08B9D8B /* FileProcessor.swift in Sources */,
 				9FD2162DF2450F8C5E4561AE /* FinderSync.swift in Sources */,
+				6982E34228D9FF37CFEBD37C /* GeminiAPIService.swift in Sources */,
 				16ED69F91054CC565AA1F539 /* MenuManager.swift in Sources */,
 				62129CC90F5EABFC3498D33F /* ProcessingResult.swift in Sources */,
 			);
@@ -453,12 +465,6 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				INFOPLIST_FILE = FinderExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks @executable_path/../../../../Frameworks";
-				OTHER_LDFLAGS = (
-					"-framework",
-					FinderSync,
-					"-framework",
-					Cocoa,
-				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.aifinderhelper.app.FinderExtension;
 				PRODUCT_NAME = FinderExtension;
 				SDKROOT = macosx;
@@ -473,12 +479,6 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				INFOPLIST_FILE = FinderExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks @executable_path/../../../../Frameworks";
-				OTHER_LDFLAGS = (
-					"-framework",
-					FinderSync,
-					"-framework",
-					Cocoa,
-				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.aifinderhelper.app.FinderExtension;
 				PRODUCT_NAME = FinderExtension;
 				SDKROOT = macosx;

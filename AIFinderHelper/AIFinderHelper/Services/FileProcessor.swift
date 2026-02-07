@@ -6,10 +6,19 @@ import UserNotifications
 final class FileProcessor {
     static let shared = FileProcessor()
 
-    private let apiService = ClaudeAPIService.shared
+    private let claudeService = ClaudeAPIService.shared
+    private let geminiService = GeminiAPIService.shared
     private let configManager = ConfigManager.shared
 
     private init() {}
+
+    /// Returns the correct AI service for the currently selected provider
+    private var currentService: AIServiceProtocol {
+        switch configManager.selectedProvider {
+        case .claude: return claudeService
+        case .gemini: return geminiService
+        }
+    }
 
     // MARK: - File Reading
 
@@ -54,8 +63,6 @@ final class FileProcessor {
         for i in 1...pageCount {
             guard let page = pdf.page(at: i) else { continue }
 
-            // Use PDFKit for text extraction if available
-            // Fallback: extract what we can from the page
             let pageRect = page.getBoxRect(.mediaBox)
             text += "[Page \(i) - \(Int(pageRect.width))x\(Int(pageRect.height))]\n"
         }
@@ -80,7 +87,18 @@ final class FileProcessor {
             throw FileProcessorError.emptyFile(fileURL.lastPathComponent)
         }
 
-        let response = try await apiService.sendRequest(action: action, content: content)
+        // Get API key for the current provider
+        guard let apiKey = configManager.getAPIKey() else {
+            throw AIServiceError.noAPIKey(provider: configManager.selectedProvider)
+        }
+
+        let modelID = configManager.currentModelID
+        let response = try await currentService.sendRequest(
+            action: action,
+            content: content,
+            model: modelID,
+            apiKey: apiKey
+        )
 
         let outputURL = try saveResult(
             text: response.text,
@@ -115,11 +133,15 @@ final class FileProcessor {
         let fileName = "\(action.rawValue)_\(safeName)_\(timestamp).md"
         let outputURL = outputDir.appendingPathComponent(fileName)
 
+        let providerLabel = configManager.selectedProvider.displayName
+        let modelLabel = configManager.currentModelDisplayName
+
         let header = """
         # \(action.title)
         **Source:** \(sourceFileName)
         **Date:** \(DateFormatter.display.string(from: Date()))
-        **Model:** \(configManager.selectedModel.displayName)
+        **Provider:** \(providerLabel)
+        **Model:** \(modelLabel)
 
         ---
 
