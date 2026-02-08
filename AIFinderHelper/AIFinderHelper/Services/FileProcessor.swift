@@ -53,6 +53,13 @@ final class FileProcessor {
     }
 
     private func readPDF(at url: URL) throws -> String {
+        // Try PDFKit first (most reliable, works well under sandbox)
+        if let text = PDFKitWrapper.extractText(from: url),
+           !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return text
+        }
+
+        // Fallback: CGPDFDocument for page metadata
         guard let pdf = CGPDFDocument(url as CFURL) else {
             throw FileProcessorError.cannotReadFile(url.lastPathComponent)
         }
@@ -62,14 +69,8 @@ final class FileProcessor {
 
         for i in 1...pageCount {
             guard let page = pdf.page(at: i) else { continue }
-
             let pageRect = page.getBoxRect(.mediaBox)
             text += "[Page \(i) - \(Int(pageRect.width))x\(Int(pageRect.height))]\n"
-        }
-
-        // Try PDFKit approach
-        if let pdfDoc = PDFKitWrapper.extractText(from: url) {
-            return pdfDoc
         }
 
         if text.isEmpty {

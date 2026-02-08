@@ -129,10 +129,10 @@ struct AppConfig {
     static let geminiAPIEndpoint = "https://generativelanguage.googleapis.com/v1beta/models"
 
     // Shared
-    static let requestTimeout: TimeInterval = 30
+    static let requestTimeout: TimeInterval = 60
     static let maxTokens = 4096
     static let outputDirectory = "AI-Output"
-    static let appGroupID = "group.com.aifinderhelper"
+    static let appGroupID = "PHWLZKRBH6.group.com.aifinderhelper"
     static let xpcServiceName = "com.aifinderhelper.xpc"
 
     // Keychain

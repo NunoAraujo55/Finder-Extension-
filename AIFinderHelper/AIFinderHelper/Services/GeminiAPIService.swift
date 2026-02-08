@@ -128,6 +128,8 @@ final class GeminiAPIService: AIServiceProtocol {
         maxAttempts: Int,
         operation: @escaping () async throws -> (Data, URLResponse)
     ) async throws -> (Data, URLResponse) {
+        var lastStatusCode: Int?
+        var lastResponseBody: String?
         var lastError: Error?
 
         for attempt in 0..<maxAttempts {
@@ -135,13 +137,24 @@ final class GeminiAPIService: AIServiceProtocol {
                 let (data, response) = try await operation()
                 if let http = response as? HTTPURLResponse,
                    http.statusCode == 429 || (http.statusCode >= 500 && http.statusCode < 600) {
-                    let delay = pow(2.0, Double(attempt))
-                    try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-                    lastError = AIServiceError(
-                        message: "Rate limited or server error",
+                    lastStatusCode = http.statusCode
+                    lastResponseBody = String(data: data, encoding: .utf8)
+                    if attempt < maxAttempts - 1 {
+                        let delay = pow(2.0, Double(attempt))
+                        try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                        continue
+                    }
+                    // Last attempt — parse and throw the actual error
+                    if let errorResponse = try? JSONDecoder().decode(GeminiErrorResponse.self, from: data) {
+                        throw AIServiceError(
+                            message: "Gemini API error (\(http.statusCode)): \(errorResponse.error.message)",
+                            statusCode: http.statusCode
+                        )
+                    }
+                    throw AIServiceError(
+                        message: "Gemini API error \(http.statusCode): \(lastResponseBody ?? "unknown")",
                         statusCode: http.statusCode
                     )
-                    continue
                 }
                 return (data, response)
             } catch let error as AIServiceError {
@@ -157,6 +170,9 @@ final class GeminiAPIService: AIServiceProtocol {
             }
         }
 
-        throw lastError.map { AIServiceError.networkError($0) } ?? AIServiceError.invalidResponse()
+        throw AIServiceError(
+            message: "Gemini API failed after \(maxAttempts) retries (status \(lastStatusCode ?? 0))",
+            statusCode: lastStatusCode
+        )
     }
 }

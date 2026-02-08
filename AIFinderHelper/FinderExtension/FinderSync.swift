@@ -1,10 +1,14 @@
 import Cocoa
 import FinderSync
+import UserNotifications
 
 class FinderSyncExtension: FIFinderSync {
 
     override init() {
         super.init()
+
+        // Request notification permission
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
 
         // Monitor all volumes so the menu appears everywhere
         let finderSync = FIFinderSyncController.default()
@@ -87,7 +91,7 @@ class FinderSyncExtension: FIFinderSync {
     @objc func handleAction(_ sender: NSMenuItem) {
         guard let items = FIFinderSyncController.default().selectedItemURLs(),
               let fileURL = items.first else {
-            showAlert(title: "No File Selected", message: "Please select a file to process.")
+            sendNotification(title: "AI Finder Helper", body: "No file selected.")
             return
         }
 
@@ -115,43 +119,75 @@ class FinderSyncExtension: FIFinderSync {
     }
 
     private func processFile(fileURL: URL, action: AIAction) {
-        showProgressAlert(action: action, fileName: fileURL.lastPathComponent)
+        // Notify menu bar + show system notification
+        notifyStarted(action: action, fileName: fileURL.lastPathComponent)
+        sendNotification(
+            title: "Processing Started",
+            body: "\(action.title) — \(fileURL.lastPathComponent)"
+        )
 
         Task {
             do {
                 let processor = FileProcessor.shared
                 let _ = try await processor.process(action: action, fileURL: fileURL)
+                notifyFinished()
+                sendNotification(
+                    title: "Done!",
+                    body: "\(action.title) finished for \(fileURL.lastPathComponent)"
+                )
             } catch {
-                await MainActor.run {
-                    showAlert(
-                        title: "Processing Failed",
-                        message: error.localizedDescription
-                    )
-                }
+                notifyFailed(message: error.localizedDescription)
+                sendNotification(
+                    title: "Processing Failed",
+                    body: error.localizedDescription
+                )
             }
         }
     }
 
-    private func showProgressAlert(action: AIAction, fileName: String) {
-        DispatchQueue.main.async {
-            let alert = NSAlert()
-            alert.messageText = "Processing..."
-            alert.informativeText = "\(action.title)\nFile: \(fileName)\n\nThe result will open automatically when ready."
-            alert.alertStyle = .informational
-            alert.addButton(withTitle: "OK")
-            alert.runModal()
-        }
+    // MARK: - System Notifications (banner popups)
+
+    private func sendNotification(title: String, body: String) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+
+        let request = UNNotificationRequest(
+            identifier: UUID().uuidString,
+            content: content,
+            trigger: nil
+        )
+        UNUserNotificationCenter.current().add(request)
     }
 
-    private func showAlert(title: String, message: String) {
-        DispatchQueue.main.async {
-            let alert = NSAlert()
-            alert.messageText = title
-            alert.informativeText = message
-            alert.alertStyle = .warning
-            alert.addButton(withTitle: "OK")
-            alert.runModal()
-        }
+    // MARK: - Distributed Notifications (to main app menu bar)
+
+    private func notifyStarted(action: AIAction, fileName: String) {
+        DistributedNotificationCenter.default().postNotificationName(
+            .init("com.aifinderhelper.processingStarted"),
+            object: nil,
+            userInfo: nil,
+            deliverImmediately: true
+        )
+    }
+
+    private func notifyFinished() {
+        DistributedNotificationCenter.default().postNotificationName(
+            .init("com.aifinderhelper.processingFinished"),
+            object: nil,
+            userInfo: nil,
+            deliverImmediately: true
+        )
+    }
+
+    private func notifyFailed(message: String) {
+        DistributedNotificationCenter.default().postNotificationName(
+            .init("com.aifinderhelper.processingFailed"),
+            object: message,
+            userInfo: nil,
+            deliverImmediately: true
+        )
     }
 
     override func beginObservingDirectory(at url: URL) {}
