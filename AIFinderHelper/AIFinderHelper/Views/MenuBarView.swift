@@ -7,6 +7,7 @@ struct MenuBarView: View {
     var onOpenSettings: (() -> Void)?
     var onOpenOutputFolder: (() -> Void)?
     var onOpenExtensionSettings: (() -> Void)?
+    var onOpenChat: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -65,6 +66,16 @@ struct MenuBarView: View {
                         .foregroundColor(.orange)
                         .padding(.vertical, 4)
                 }
+
+                Button {
+                    onOpenChat?()
+                } label: {
+                    Label("Open Chat", systemImage: "bubble.left.and.bubble.right")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
 
                 Button {
                     onOpenSettings?()

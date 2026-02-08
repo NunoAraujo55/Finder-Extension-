@@ -6,6 +6,12 @@ enum AIAction: String, CaseIterable, Identifiable, Codable {
     case translate
     case extract
     case report
+    case freeform
+
+    /// Actions shown in the Finder context menu (excludes freeform)
+    static var finderActions: [AIAction] {
+        [.summarize, .resume, .translate, .extract, .report]
+    }
 
     var id: String { rawValue }
 
@@ -16,6 +22,7 @@ enum AIAction: String, CaseIterable, Identifiable, Codable {
         case .translate: return "Translate to English"
         case .extract: return "Extract Data"
         case .report: return "Create Report"
+        case .freeform: return "Follow-up"
         }
     }
 
@@ -26,6 +33,7 @@ enum AIAction: String, CaseIterable, Identifiable, Codable {
         case .translate: return "🌍"
         case .extract: return "📊"
         case .report: return "📋"
+        case .freeform: return "💬"
         }
     }
 
@@ -41,6 +49,8 @@ enum AIAction: String, CaseIterable, Identifiable, Codable {
             return "Extract and organize the key data points from this document in a structured format:\n\n{content}"
         case .report:
             return "Create a professional report from this information with: 1) Executive Summary, 2) Main Analysis, 3) Key Findings, 4) Recommendations:\n\n{content}"
+        case .freeform:
+            return "{content}"
         }
     }
 

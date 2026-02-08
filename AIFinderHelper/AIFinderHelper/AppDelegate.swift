@@ -1,13 +1,18 @@
 import AppKit
 import SwiftUI
 import UserNotifications
+import Combine
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var popover: NSPopover?
     private var settingsWindow: NSWindow?
+    private var chatWindow: NSWindow?
+    private var chatViewModel: ChatViewModel?
     private var animationTimer: Timer?
     private var animationFrame: Int = 0
+    private var cancellables = Set<AnyCancellable>()
 
     // SF Symbols used to animate a spinning progress in the menu bar
     private let progressFrames = [
@@ -20,7 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         setupMenuBar()
-        listenForProgressNotifications()
+        listenForNotifications()
         requestNotificationPermission()
         NSApp.setActivationPolicy(.accessory)
     }
@@ -40,30 +45,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         popover.contentViewController = NSHostingController(rootView: MenuBarView(
             onOpenSettings: { [weak self] in self?.openSettings() },
             onOpenOutputFolder: { [weak self] in self?.openOutputFolder() },
-            onOpenExtensionSettings: { [weak self] in self?.openExtensionSettings() }
+            onOpenExtensionSettings: { [weak self] in self?.openExtensionSettings() },
+            onOpenChat: { [weak self] in self?.openChatWindow() }
         ))
         self.popover = popover
     }
 
-    // MARK: - Progress Notifications
+    // MARK: - Notification Listeners
 
-    private func listenForProgressNotifications() {
+    private func listenForNotifications() {
         let center = DistributedNotificationCenter.default()
 
+        // New: process request from Finder extension (opens chat window)
+        center.addObserver(
+            self,
+            selector: #selector(handleProcessRequest(_:)),
+            name: .init("com.aifinderhelper.processRequest"),
+            object: nil
+        )
+
+        // Legacy: keep for backward compat (old extension versions)
         center.addObserver(
             self,
             selector: #selector(handleProcessingStarted(_:)),
             name: .init("com.aifinderhelper.processingStarted"),
             object: nil
         )
-
         center.addObserver(
             self,
             selector: #selector(handleProcessingFinished(_:)),
             name: .init("com.aifinderhelper.processingFinished"),
             object: nil
         )
-
         center.addObserver(
             self,
             selector: #selector(handleProcessingFailed(_:)),
@@ -72,17 +85,95 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
     }
 
+    // MARK: - Process Request (from Finder extension → chat window)
+
+    @objc private func handleProcessRequest(_ notification: Notification) {
+        guard let payload = (notification as NSNotification).object as? String else { return }
+
+        let components = payload.split(separator: "|", maxSplits: 1)
+        guard components.count == 2,
+              let action = AIAction(rawValue: String(components[0])),
+              let fileURL = URL(string: String(components[1])) else { return }
+
+        DispatchQueue.main.async { [weak self] in
+            self?.openChatWindow(fileURL: fileURL, action: action)
+        }
+    }
+
+    // MARK: - Chat Window
+
+    func openChatWindow(fileURL: URL? = nil, action: AIAction? = nil) {
+        dismissPopover()
+
+        let viewModel: ChatViewModel
+
+        // If chat window already exists, reuse or replace
+        if let existingWindow = chatWindow, existingWindow.isVisible,
+           let existingVM = chatViewModel, fileURL == nil {
+            // Just bring existing window to front (no new file)
+            existingWindow.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            return
+        }
+
+        // Create new view model (new conversation)
+        viewModel = ChatViewModel()
+        self.chatViewModel = viewModel
+
+        let chatView = ChatWindowView(viewModel: viewModel)
+        let hostingController = NSHostingController(rootView: chatView)
+
+        if let existingWindow = chatWindow {
+            // Reuse the window with new content
+            existingWindow.contentViewController = hostingController
+            existingWindow.makeKeyAndOrderFront(nil)
+        } else {
+            let window = NSWindow(contentViewController: hostingController)
+            window.title = "AI Finder Helper"
+            window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+            window.setContentSize(NSSize(width: 600, height: 500))
+            window.minSize = NSSize(width: 450, height: 350)
+            window.center()
+            self.chatWindow = window
+            window.makeKeyAndOrderFront(nil)
+        }
+
+        NSApp.activate(ignoringOtherApps: true)
+
+        // Wire menu bar animation to processing state
+        wireProcessingAnimation(viewModel: viewModel)
+
+        // Start processing if file was provided
+        if let fileURL = fileURL, let action = action {
+            viewModel.startFromFinder(fileURL: fileURL, action: action)
+        }
+    }
+
+    private func wireProcessingAnimation(viewModel: ChatViewModel) {
+        cancellables.removeAll()
+        viewModel.$isProcessing
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] isProcessing in
+                if isProcessing {
+                    self?.startProgressAnimation()
+                } else {
+                    self?.stopProgressAnimation(success: viewModel.errorMessage == nil)
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Legacy Progress Notifications (backward compat)
+
     @objc private func handleProcessingStarted(_ notification: Notification) {
         DispatchQueue.main.async { [weak self] in
             self?.startProgressAnimation()
-            self?.showSystemNotification(title: "Processing Started", body: "Working on your file...")
         }
     }
 
     @objc private func handleProcessingFinished(_ notification: Notification) {
         DispatchQueue.main.async { [weak self] in
             self?.stopProgressAnimation(success: true)
-            self?.showSystemNotification(title: "Done!", body: "Result has been saved and opened.")
         }
     }
 
@@ -90,7 +181,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let errorMessage = (notification as NSNotification).object as? String ?? "Unknown error"
         DispatchQueue.main.async { [weak self] in
             self?.stopProgressAnimation(success: false)
-            // Show error in an alert so user can read it
             let alert = NSAlert()
             alert.messageText = "Processing Failed"
             alert.informativeText = errorMessage
@@ -100,19 +190,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    private func showSystemNotification(title: String, body: String) {
-        let content = UNMutableNotificationContent()
-        content.title = title
-        content.body = body
-        content.sound = .default
-
-        let request = UNNotificationRequest(
-            identifier: UUID().uuidString,
-            content: content,
-            trigger: nil
-        )
-        UNUserNotificationCenter.current().add(request)
-    }
+    // MARK: - Menu Bar Animation
 
     private func startProgressAnimation() {
         animationFrame = 0
@@ -133,14 +211,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         animationTimer?.invalidate()
         animationTimer = nil
 
-        // Show result icon briefly
         let resultIcon = success ? "checkmark.circle.fill" : "xmark.circle.fill"
         statusItem?.button?.image = NSImage(systemSymbolName: resultIcon, accessibilityDescription: success ? "Done" : "Failed")
 
-        // Return to normal icon after 3 seconds
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             self?.statusItem?.button?.image = NSImage(systemSymbolName: "brain", accessibilityDescription: "AI Finder Helper")
         }
+    }
+
+    // MARK: - System Notification
+
+    private func showSystemNotification(title: String, body: String) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+
+        let request = UNNotificationRequest(
+            identifier: UUID().uuidString,
+            content: content,
+            trigger: nil
+        )
+        UNUserNotificationCenter.current().add(request)
     }
 
     // MARK: - Popover

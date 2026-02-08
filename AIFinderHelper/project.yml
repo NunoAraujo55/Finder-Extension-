@@ -2,14 +2,14 @@ name: AIFinderHelper
 options:
   bundleIdPrefix: com.aifinderhelper
   deploymentTarget:
-    macOS: "11.0"
+    macOS: "12.0"
   xcodeVersion: "15.0"
   createIntermediateGroups: true
 
 settings:
   base:
     SWIFT_VERSION: "5.9"
-    MACOSX_DEPLOYMENT_TARGET: "11.0"
+    MACOSX_DEPLOYMENT_TARGET: "12.0"
     DEVELOPMENT_TEAM: "PHWLZKRBH6"
     CODE_SIGN_STYLE: "Automatic"
     CODE_SIGN_IDENTITY: "Apple Development"
