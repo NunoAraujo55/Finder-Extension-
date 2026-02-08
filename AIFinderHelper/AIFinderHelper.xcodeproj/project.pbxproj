@@ -9,28 +9,40 @@
 /* Begin PBXBuildFile section */
 		01A342F8A84ECC3A4E1C6B02 /* ProcessingResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C453031667E38CFD538FD3 /* ProcessingResult.swift */; };
 		05955AA70FE0D8FCB1688648 /* ClaudeAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC38C2DCFD0A8AD312C6496D /* ClaudeAPIService.swift */; };
+		10EE2EB6E703E6725A68EDB7 /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F061EEE1E96D219D20242FFC /* KeychainManager.swift */; };
 		165AA32868A7064D99BE3974 /* FinderExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3AB9D0C87C72E8BA2B6A3695 /* FinderExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		16ED69F91054CC565AA1F539 /* MenuManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58EA0901B9BA8190701532E3 /* MenuManager.swift */; };
 		186B777860DF485D174E84E8 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C91D6BA9992EE42041FB9A /* Config.swift */; };
+		2814369E01A4F6463E79EB9D /* FileReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621C4BBE3FAEAB5333140241 /* FileReader.swift */; };
 		2F78544A8767D74A0AD29F59 /* AIAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 340842CAC893A0D8964A5DF5 /* AIAction.swift */; };
+		33BF062442D6D1C4F81E160E /* AIServiceFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34D8B4FCD0831DD11E8E36F /* AIServiceFactory.swift */; };
 		3B5149F720FE028DA8F20B93 /* FinderSync.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5D751AEBD2CA088F8FE7118B /* FinderSync.framework */; };
+		3C0799A6A622A2B5003C1AC6 /* UsageRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEEFC7BBEE6698A0C578DA80 /* UsageRepository.swift */; };
 		40717A0EF324A3A09C535062 /* FileProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C63A1588BE28AE6689B4EF /* FileProcessor.swift */; };
+		409767F3C9C844AAC640DC0B /* ResultWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6060BFD9D37D05A6AD043795 /* ResultWriter.swift */; };
 		4904A8C575A3043561F5F6DF /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C91D6BA9992EE42041FB9A /* Config.swift */; };
 		59E25F9EEE3564BC36124E4A /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C59476DCC63C49370D53D2E /* MenuBarView.swift */; };
 		5BEC51993A021BEC8CD014B7 /* AIAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 340842CAC893A0D8964A5DF5 /* AIAction.swift */; };
 		5E87FD96E90CD529D08B9D8B /* FileProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C63A1588BE28AE6689B4EF /* FileProcessor.swift */; };
 		62129CC90F5EABFC3498D33F /* ProcessingResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C453031667E38CFD538FD3 /* ProcessingResult.swift */; };
+		646AE2A40307C17715682D83 /* UsageRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEEFC7BBEE6698A0C578DA80 /* UsageRepository.swift */; };
 		6637EEA8F1998EF3B6C06102 /* ClaudeAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC38C2DCFD0A8AD312C6496D /* ClaudeAPIService.swift */; };
 		6982E34228D9FF37CFEBD37C /* GeminiAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04F96D4AB8CA530BC29A6D0 /* GeminiAPIService.swift */; };
+		6D3449A5320B0386D2DDFB27 /* RetryHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E677C797516B1CA1A1F0D779 /* RetryHandler.swift */; };
 		6D52FC6C2B79D3CD26801049 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D7956E1ACE1C6B67507CA702 /* Assets.xcassets */; };
 		6FD7BDE3D74B437F26391391 /* AIServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925FC45E6881C915E4039F7C /* AIServiceProtocol.swift */; };
 		734A2FDBF215D1D3B0E7DAAD /* ConfigManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B988B03D92EA6B7686D7708B /* ConfigManager.swift */; };
 		75D5779EF934BF9D21474876 /* AIFinderHelperApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2EB2F4ECDF33B78A859235A /* AIFinderHelperApp.swift */; };
+		76D03680FA33CAF57F5327DA /* ResultWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6060BFD9D37D05A6AD043795 /* ResultWriter.swift */; };
 		7B1F74F7BA9AE272597BC5CD /* AIServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925FC45E6881C915E4039F7C /* AIServiceProtocol.swift */; };
+		7F38DA0D26CEAF9A1A5BFEBA /* AIServiceFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34D8B4FCD0831DD11E8E36F /* AIServiceFactory.swift */; };
+		8D656BE78D4D18E7D05B793E /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F061EEE1E96D219D20242FFC /* KeychainManager.swift */; };
 		9060A9AACDEFA7D7B6B4ACC4 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF6B6142E13E35FAA5036DB9 /* AppDelegate.swift */; };
 		9FD2162DF2450F8C5E4561AE /* FinderSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7910FC44F2C54B8387EA7D0 /* FinderSync.swift */; };
+		A7725A29B5597DE9475FAE41 /* FileReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621C4BBE3FAEAB5333140241 /* FileReader.swift */; };
 		B6F2A46F6EF29FDFEB39B888 /* UsageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5318EC0688FCFCCD3166601 /* UsageView.swift */; };
 		CA35221DFA24B27A4D29E15A /* GeminiAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04F96D4AB8CA530BC29A6D0 /* GeminiAPIService.swift */; };
+		DD6B615F4E540F04272FB3FE /* RetryHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E677C797516B1CA1A1F0D779 /* RetryHandler.swift */; };
 		E5B21375FDA6D90D01C2C92C /* ConfigManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B988B03D92EA6B7686D7708B /* ConfigManager.swift */; };
 		F62B1B24C67E9DE75C695EB8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1561AEF4FE7FB624E099D58 /* SettingsView.swift */; };
 /* End PBXBuildFile section */
@@ -67,6 +79,8 @@
 		3C59476DCC63C49370D53D2E /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		58EA0901B9BA8190701532E3 /* MenuManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuManager.swift; sourceTree = "<group>"; };
 		5D751AEBD2CA088F8FE7118B /* FinderSync.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = FinderSync.framework; path = System/Library/Frameworks/FinderSync.framework; sourceTree = SDKROOT; };
+		6060BFD9D37D05A6AD043795 /* ResultWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultWriter.swift; sourceTree = "<group>"; };
+		621C4BBE3FAEAB5333140241 /* FileReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileReader.swift; sourceTree = "<group>"; };
 		925FC45E6881C915E4039F7C /* AIServiceProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceProtocol.swift; sourceTree = "<group>"; };
 		A2EB2F4ECDF33B78A859235A /* AIFinderHelperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIFinderHelperApp.swift; sourceTree = "<group>"; };
 		A5318EC0688FCFCCD3166601 /* UsageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageView.swift; sourceTree = "<group>"; };
@@ -76,10 +90,14 @@
 		BC38C2DCFD0A8AD312C6496D /* ClaudeAPIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeAPIService.swift; sourceTree = "<group>"; };
 		C9C91D6BA9992EE42041FB9A /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		D7956E1ACE1C6B67507CA702 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		DEEFC7BBEE6698A0C578DA80 /* UsageRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageRepository.swift; sourceTree = "<group>"; };
 		E04F96D4AB8CA530BC29A6D0 /* GeminiAPIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiAPIService.swift; sourceTree = "<group>"; };
+		E677C797516B1CA1A1F0D779 /* RetryHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RetryHandler.swift; sourceTree = "<group>"; };
 		E7910FC44F2C54B8387EA7D0 /* FinderSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderSync.swift; sourceTree = "<group>"; };
 		EBC80847A1912632053B1A82 /* AIFinderHelper.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AIFinderHelper.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F061EEE1E96D219D20242FFC /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
 		F1561AEF4FE7FB624E099D58 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F34D8B4FCD0831DD11E8E36F /* AIServiceFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceFactory.swift; sourceTree = "<group>"; };
 		F7C453031667E38CFD538FD3 /* ProcessingResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessingResult.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -135,11 +153,17 @@
 		4D34E42BE49A98F71BD9AC40 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				F34D8B4FCD0831DD11E8E36F /* AIServiceFactory.swift */,
 				925FC45E6881C915E4039F7C /* AIServiceProtocol.swift */,
 				BC38C2DCFD0A8AD312C6496D /* ClaudeAPIService.swift */,
 				B988B03D92EA6B7686D7708B /* ConfigManager.swift */,
 				B7C63A1588BE28AE6689B4EF /* FileProcessor.swift */,
+				621C4BBE3FAEAB5333140241 /* FileReader.swift */,
 				E04F96D4AB8CA530BC29A6D0 /* GeminiAPIService.swift */,
+				F061EEE1E96D219D20242FFC /* KeychainManager.swift */,
+				6060BFD9D37D05A6AD043795 /* ResultWriter.swift */,
+				E677C797516B1CA1A1F0D779 /* RetryHandler.swift */,
+				DEEFC7BBEE6698A0C578DA80 /* UsageRepository.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -276,16 +300,22 @@
 			files = (
 				2F78544A8767D74A0AD29F59 /* AIAction.swift in Sources */,
 				75D5779EF934BF9D21474876 /* AIFinderHelperApp.swift in Sources */,
+				33BF062442D6D1C4F81E160E /* AIServiceFactory.swift in Sources */,
 				7B1F74F7BA9AE272597BC5CD /* AIServiceProtocol.swift in Sources */,
 				9060A9AACDEFA7D7B6B4ACC4 /* AppDelegate.swift in Sources */,
 				6637EEA8F1998EF3B6C06102 /* ClaudeAPIService.swift in Sources */,
 				186B777860DF485D174E84E8 /* Config.swift in Sources */,
 				E5B21375FDA6D90D01C2C92C /* ConfigManager.swift in Sources */,
 				40717A0EF324A3A09C535062 /* FileProcessor.swift in Sources */,
+				A7725A29B5597DE9475FAE41 /* FileReader.swift in Sources */,
 				CA35221DFA24B27A4D29E15A /* GeminiAPIService.swift in Sources */,
+				10EE2EB6E703E6725A68EDB7 /* KeychainManager.swift in Sources */,
 				59E25F9EEE3564BC36124E4A /* MenuBarView.swift in Sources */,
 				01A342F8A84ECC3A4E1C6B02 /* ProcessingResult.swift in Sources */,
+				76D03680FA33CAF57F5327DA /* ResultWriter.swift in Sources */,
+				6D3449A5320B0386D2DDFB27 /* RetryHandler.swift in Sources */,
 				F62B1B24C67E9DE75C695EB8 /* SettingsView.swift in Sources */,
+				3C0799A6A622A2B5003C1AC6 /* UsageRepository.swift in Sources */,
 				B6F2A46F6EF29FDFEB39B888 /* UsageView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -295,15 +325,21 @@
 			buildActionMask = 2147483647;
 			files = (
 				5BEC51993A021BEC8CD014B7 /* AIAction.swift in Sources */,
+				7F38DA0D26CEAF9A1A5BFEBA /* AIServiceFactory.swift in Sources */,
 				6FD7BDE3D74B437F26391391 /* AIServiceProtocol.swift in Sources */,
 				05955AA70FE0D8FCB1688648 /* ClaudeAPIService.swift in Sources */,
 				4904A8C575A3043561F5F6DF /* Config.swift in Sources */,
 				734A2FDBF215D1D3B0E7DAAD /* ConfigManager.swift in Sources */,
 				5E87FD96E90CD529D08B9D8B /* FileProcessor.swift in Sources */,
+				2814369E01A4F6463E79EB9D /* FileReader.swift in Sources */,
 				9FD2162DF2450F8C5E4561AE /* FinderSync.swift in Sources */,
 				6982E34228D9FF37CFEBD37C /* GeminiAPIService.swift in Sources */,
+				8D656BE78D4D18E7D05B793E /* KeychainManager.swift in Sources */,
 				16ED69F91054CC565AA1F539 /* MenuManager.swift in Sources */,
 				62129CC90F5EABFC3498D33F /* ProcessingResult.swift in Sources */,
+				409767F3C9C844AAC640DC0B /* ResultWriter.swift in Sources */,
+				DD6B615F4E540F04272FB3FE /* RetryHandler.swift in Sources */,
+				646AE2A40307C17715682D83 /* UsageRepository.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

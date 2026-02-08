@@ -76,46 +76,6 @@ enum AIModel: String, CaseIterable, Identifiable, Codable {
     var modelID: String { rawValue }
 }
 
-// MARK: - Legacy enums (kept for compatibility)
-
-enum ClaudeModel: String, CaseIterable, Identifiable, Codable {
-    case haiku = "claude-haiku-4-5-20250514"
-    case sonnet = "claude-sonnet-4-20250514"
-    case opus = "claude-opus-4-20250514"
-
-    var id: String { rawValue }
-    var displayName: String {
-        switch self {
-        case .haiku: return "Claude Haiku 4.5"
-        case .sonnet: return "Claude Sonnet 4"
-        case .opus: return "Claude Opus 4"
-        }
-    }
-    var description: String {
-        switch self {
-        case .haiku: return "Fastest, most cost-effective"
-        case .sonnet: return "Balanced speed and quality"
-        case .opus: return "Highest quality output"
-        }
-    }
-}
-
-enum GeminiModel: String, CaseIterable, Identifiable, Codable {
-    case flash = "gemini-2.0-flash"
-
-    var id: String { rawValue }
-    var displayName: String {
-        switch self {
-        case .flash: return "Gemini 2.0 Flash"
-        }
-    }
-    var description: String {
-        switch self {
-        case .flash: return "Fast and cost-effective"
-        }
-    }
-}
-
 // MARK: - App Config
 
 struct AppConfig {

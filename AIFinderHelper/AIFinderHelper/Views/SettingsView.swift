@@ -15,6 +15,11 @@ struct SettingsView: View {
         config.selectedModel.provider
     }
 
+    /// Access keychain through ConfigManager's dependency
+    private var keychain: APIKeyManaging {
+        config.keychain
+    }
+
     var body: some View {
         TabView {
             generalTab
@@ -77,7 +82,7 @@ struct SettingsView: View {
                         Text("\(currentProvider.displayName) API Key")
                             .font(.headline)
                         Spacer()
-                        if config.hasAPIKey(for: currentProvider) {
+                        if keychain.hasAPIKey(for: currentProvider) {
                             Image(systemName: "checkmark.circle.fill")
                                 .foregroundColor(.green)
                                 .font(.caption)
@@ -104,11 +109,12 @@ struct SettingsView: View {
                         Button("Save") { saveKey() }
                             .disabled(apiKeyInput.trimmingCharacters(in: .whitespaces).isEmpty)
 
-                        if config.hasAPIKey(for: currentProvider) {
+                        if keychain.hasAPIKey(for: currentProvider) {
                             Button("Remove") {
-                                config.deleteAPIKey(for: currentProvider)
+                                keychain.deleteAPIKey(for: currentProvider)
                                 apiKeyInput = ""
                                 saveStatus = .idle
+                                config.objectWillChange.send()
                             }
                             .foregroundColor(.red)
                         }
@@ -193,7 +199,7 @@ struct SettingsView: View {
     }
 
     private func loadKeyForCurrentProvider() {
-        apiKeyInput = config.getAPIKey(for: currentProvider) ?? ""
+        apiKeyInput = keychain.getAPIKey(for: currentProvider) ?? ""
         showingKey = false
         saveStatus = .idle
     }
@@ -202,8 +208,9 @@ struct SettingsView: View {
         let key = apiKeyInput.trimmingCharacters(in: .whitespaces)
         guard !key.isEmpty else { return }
 
-        if config.setAPIKey(key, for: currentProvider) {
+        if keychain.setAPIKey(key, for: currentProvider) {
             saveStatus = .saved
+            config.objectWillChange.send()
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                 saveStatus = .idle
             }

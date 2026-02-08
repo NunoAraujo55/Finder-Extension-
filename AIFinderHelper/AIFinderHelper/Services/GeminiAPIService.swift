@@ -48,12 +48,12 @@ struct GeminiErrorResponse: Codable {
 
 // MARK: - Gemini API Service
 
+/// No longer a singleton — instantiated by AIServiceFactory (DIP).
+/// Retry logic extracted to shared RetryHandler (SRP + DRY).
 final class GeminiAPIService: AIServiceProtocol {
-    static let shared = GeminiAPIService()
-
     private let session: URLSession
 
-    private init() {
+    init() {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = AppConfig.requestTimeout
         config.timeoutIntervalForResource = AppConfig.requestTimeout * 2
@@ -88,7 +88,7 @@ final class GeminiAPIService: AIServiceProtocol {
 
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
-        let (data, response) = try await withRetry(maxAttempts: 3) {
+        let (data, response) = try await RetryHandler.execute(providerName: "Gemini") {
             try await self.session.data(for: request)
         }
 
@@ -120,59 +120,6 @@ final class GeminiAPIService: AIServiceProtocol {
         throw AIServiceError(
             message: "Gemini API returned status \(httpResponse.statusCode)",
             statusCode: httpResponse.statusCode
-        )
-    }
-
-    /// Retry with exponential backoff for rate limits (429) and server errors (5xx)
-    private func withRetry(
-        maxAttempts: Int,
-        operation: @escaping () async throws -> (Data, URLResponse)
-    ) async throws -> (Data, URLResponse) {
-        var lastStatusCode: Int?
-        var lastResponseBody: String?
-        var lastError: Error?
-
-        for attempt in 0..<maxAttempts {
-            do {
-                let (data, response) = try await operation()
-                if let http = response as? HTTPURLResponse,
-                   http.statusCode == 429 || (http.statusCode >= 500 && http.statusCode < 600) {
-                    lastStatusCode = http.statusCode
-                    lastResponseBody = String(data: data, encoding: .utf8)
-                    if attempt < maxAttempts - 1 {
-                        let delay = pow(2.0, Double(attempt))
-                        try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-                        continue
-                    }
-                    // Last attempt — parse and throw the actual error
-                    if let errorResponse = try? JSONDecoder().decode(GeminiErrorResponse.self, from: data) {
-                        throw AIServiceError(
-                            message: "Gemini API error (\(http.statusCode)): \(errorResponse.error.message)",
-                            statusCode: http.statusCode
-                        )
-                    }
-                    throw AIServiceError(
-                        message: "Gemini API error \(http.statusCode): \(lastResponseBody ?? "unknown")",
-                        statusCode: http.statusCode
-                    )
-                }
-                return (data, response)
-            } catch let error as AIServiceError {
-                throw error
-            } catch {
-                if attempt < maxAttempts - 1 {
-                    let delay = pow(2.0, Double(attempt))
-                    try await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-                    lastError = error
-                } else {
-                    throw AIServiceError.networkError(error)
-                }
-            }
-        }
-
-        throw AIServiceError(
-            message: "Gemini API failed after \(maxAttempts) retries (status \(lastStatusCode ?? 0))",
-            statusCode: lastStatusCode
         )
     }
 }

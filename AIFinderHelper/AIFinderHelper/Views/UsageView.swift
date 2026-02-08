@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct UsageView: View {
-    @StateObject private var config = ConfigManager.shared
+    @StateObject private var usage = UsageRepository.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -9,7 +9,7 @@ struct UsageView: View {
             HStack(spacing: 16) {
                 statCard(
                     title: "Today",
-                    value: "\(config.usageStats.todayRequests)",
+                    value: "\(usage.usageStats.todayRequests)",
                     subtitle: "requests",
                     icon: "clock",
                     color: .blue
@@ -17,7 +17,7 @@ struct UsageView: View {
 
                 statCard(
                     title: "Today Tokens",
-                    value: formatNumber(config.usageStats.todayTokens),
+                    value: formatNumber(usage.usageStats.todayTokens),
                     subtitle: "tokens",
                     icon: "number",
                     color: .orange
@@ -25,7 +25,7 @@ struct UsageView: View {
 
                 statCard(
                     title: "All Time",
-                    value: "\(config.usageStats.totalRequests)",
+                    value: "\(usage.usageStats.totalRequests)",
                     subtitle: "requests",
                     icon: "chart.bar.fill",
                     color: .green
@@ -33,7 +33,7 @@ struct UsageView: View {
 
                 statCard(
                     title: "Total Tokens",
-                    value: formatNumber(config.usageStats.totalTokens),
+                    value: formatNumber(usage.usageStats.totalTokens),
                     subtitle: "tokens",
                     icon: "sum",
                     color: .purple
@@ -44,21 +44,21 @@ struct UsageView: View {
             Text("Recent Activity")
                 .font(.headline)
 
-            if config.usageStats.results.isEmpty {
+            if usage.usageStats.results.isEmpty {
                 VStack(spacing: 8) {
                     Image(systemName: "doc.text.magnifyingglass")
                         .font(.largeTitle)
                         .foregroundColor(.secondary)
                     Text("No activity yet")
                         .foregroundColor(.secondary)
-                    Text("Right-click a file in Finder and select a Claude AI action")
+                    Text("Right-click a file in Finder and select an AI action")
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                List(config.usageStats.results.suffix(20).reversed()) { result in
+                List(usage.usageStats.results.suffix(20).reversed()) { result in
                     HStack {
                         Text(result.action.icon)
                         VStack(alignment: .leading) {

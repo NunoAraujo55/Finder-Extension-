@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MenuBarView: View {
     @StateObject private var config = ConfigManager.shared
+    @StateObject private var usage = UsageRepository.shared
 
     var onOpenSettings: (() -> Void)?
     var onOpenOutputFolder: (() -> Void)?
@@ -48,7 +49,7 @@ struct MenuBarView: View {
                 statusRow(
                     icon: "chart.bar",
                     label: "Today",
-                    value: "\(config.usageStats.todayRequests) requests",
+                    value: "\(usage.usageStats.todayRequests) requests",
                     color: .secondary
                 )
             }

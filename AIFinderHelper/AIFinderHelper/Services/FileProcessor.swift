@@ -1,110 +1,78 @@
 import Foundation
 import AppKit
-import PDFKit
 import UserNotifications
 
+/// Orchestrates file processing: reads file → calls AI → saves result → notifies.
+/// Dependencies are injected via protocols (DIP). Each concern is handled by a focused component (SRP).
 final class FileProcessor {
     static let shared = FileProcessor()
 
-    private let claudeService = ClaudeAPIService.shared
-    private let geminiService = GeminiAPIService.shared
-    private let configManager = ConfigManager.shared
+    private let fileReader: FileReading
+    private let resultWriter: ResultWriting
+    private let serviceFactory: AIServiceResolving
+    private let keychain: APIKeyManaging
+    private let configManager: ConfigManager
+    private let usageRepository: UsageTracking
 
-    private init() {}
-
-    /// Returns the correct AI service for the currently selected provider
-    private var currentService: AIServiceProtocol {
-        switch configManager.selectedProvider {
-        case .claude: return claudeService
-        case .gemini: return geminiService
-        }
+    /// Default initializer using shared singletons (for production)
+    private convenience init() {
+        self.init(
+            fileReader: FileReader(),
+            resultWriter: ResultWriter(),
+            serviceFactory: AIServiceFactory.shared,
+            keychain: KeychainManager.shared,
+            configManager: ConfigManager.shared,
+            usageRepository: UsageRepository.shared
+        )
     }
 
-    // MARK: - File Reading
-
-    func readFileContent(at url: URL) throws -> String {
-        let ext = url.pathExtension.lowercased()
-
-        switch ext {
-        case "txt", "md", "markdown", "csv", "json", "xml", "html", "htm",
-             "swift", "py", "js", "ts", "java", "c", "cpp", "h", "rb", "go",
-             "rs", "sh", "yaml", "yml", "toml", "ini", "cfg", "log":
-            return try String(contentsOf: url, encoding: .utf8)
-
-        case "rtf":
-            let data = try Data(contentsOf: url)
-            let attributed = try NSAttributedString(
-                data: data,
-                options: [.documentType: NSAttributedString.DocumentType.rtf],
-                documentAttributes: nil
-            )
-            return attributed.string
-
-        case "pdf":
-            return try readPDF(at: url)
-
-        default:
-            // Try reading as UTF-8 text
-            if let content = try? String(contentsOf: url, encoding: .utf8), !content.isEmpty {
-                return content
-            }
-            throw FileProcessorError.unsupportedFileType(ext)
-        }
-    }
-
-    private func readPDF(at url: URL) throws -> String {
-        // Try PDFKit first (most reliable, works well under sandbox)
-        if let text = PDFKitWrapper.extractText(from: url),
-           !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return text
-        }
-
-        // Fallback: CGPDFDocument for page metadata
-        guard let pdf = CGPDFDocument(url as CFURL) else {
-            throw FileProcessorError.cannotReadFile(url.lastPathComponent)
-        }
-
-        var text = ""
-        let pageCount = pdf.numberOfPages
-
-        for i in 1...pageCount {
-            guard let page = pdf.page(at: i) else { continue }
-            let pageRect = page.getBoxRect(.mediaBox)
-            text += "[Page \(i) - \(Int(pageRect.width))x\(Int(pageRect.height))]\n"
-        }
-
-        if text.isEmpty {
-            throw FileProcessorError.cannotReadFile(url.lastPathComponent)
-        }
-        return text
+    /// Initializer with full dependency injection (for testing or custom setups)
+    init(
+        fileReader: FileReading,
+        resultWriter: ResultWriting,
+        serviceFactory: AIServiceResolving,
+        keychain: APIKeyManaging,
+        configManager: ConfigManager,
+        usageRepository: UsageTracking
+    ) {
+        self.fileReader = fileReader
+        self.resultWriter = resultWriter
+        self.serviceFactory = serviceFactory
+        self.keychain = keychain
+        self.configManager = configManager
+        self.usageRepository = usageRepository
     }
 
     // MARK: - Processing
 
     func process(action: AIAction, fileURL: URL) async throws -> ProcessingResult {
-        let content = try readFileContent(at: fileURL)
+        let content = try fileReader.readContent(at: fileURL)
 
         guard !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw FileProcessorError.emptyFile(fileURL.lastPathComponent)
         }
 
-        // Get API key for the current provider
-        guard let apiKey = configManager.getAPIKey() else {
-            throw AIServiceError.noAPIKey(provider: configManager.selectedProvider)
+        let provider = configManager.selectedProvider
+        let model = configManager.selectedModel
+
+        guard let apiKey = keychain.getAPIKey(for: provider) else {
+            throw AIServiceError.noAPIKey(provider: provider)
         }
 
-        let modelID = configManager.currentModelID
-        let response = try await currentService.sendRequest(
+        let service = serviceFactory.service(for: provider)
+        let response = try await service.sendRequest(
             action: action,
             content: content,
-            model: modelID,
+            model: model.modelID,
             apiKey: apiKey
         )
 
-        let outputURL = try saveResult(
+        let outputURL = try resultWriter.saveResult(
             text: response.text,
             action: action,
-            sourceFileName: fileURL.lastPathComponent
+            sourceFileName: fileURL.lastPathComponent,
+            providerName: provider.displayName,
+            modelName: model.displayName
         )
 
         let result = ProcessingResult(
@@ -115,44 +83,13 @@ final class FileProcessor {
             model: response.model
         )
 
-        configManager.recordResult(result)
+        usageRepository.recordResult(result)
         await openAndNotify(outputURL: outputURL, action: action)
 
         return result
     }
 
-    // MARK: - Output
-
-    private func saveResult(text: String, action: AIAction, sourceFileName: String) throws -> URL {
-        let outputDir = AppConfig.outputURL
-        try FileManager.default.createDirectory(at: outputDir, withIntermediateDirectories: true)
-
-        let timestamp = DateFormatter.fileTimestamp.string(from: Date())
-        let safeName = sourceFileName
-            .replacingOccurrences(of: ".", with: "_")
-            .prefix(30)
-        let fileName = "\(action.rawValue)_\(safeName)_\(timestamp).md"
-        let outputURL = outputDir.appendingPathComponent(fileName)
-
-        let providerLabel = configManager.selectedProvider.displayName
-        let modelLabel = configManager.currentModelDisplayName
-
-        let header = """
-        # \(action.title)
-        **Source:** \(sourceFileName)
-        **Date:** \(DateFormatter.display.string(from: Date()))
-        **Provider:** \(providerLabel)
-        **Model:** \(modelLabel)
-
-        ---
-
-        """
-
-        let fullContent = header + text
-        try fullContent.write(to: outputURL, atomically: true, encoding: .utf8)
-
-        return outputURL
-    }
+    // MARK: - Post-Processing
 
     @MainActor
     private func openAndNotify(outputURL: URL, action: AIAction) {
@@ -169,15 +106,6 @@ final class FileProcessor {
             trigger: nil
         )
         UNUserNotificationCenter.current().add(request)
-    }
-}
-
-// MARK: - PDFKit Wrapper
-
-enum PDFKitWrapper {
-    static func extractText(from url: URL) -> String? {
-        guard let document = PDFDocument(url: url) else { return nil }
-        return document.string
     }
 }
 
