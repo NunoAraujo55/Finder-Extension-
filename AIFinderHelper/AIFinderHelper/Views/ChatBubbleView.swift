@@ -6,9 +6,9 @@ struct ChatBubbleView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            if message.role == .user { Spacer(minLength: 60) }
+            if message.role == .user { Spacer(minLength: 80) }
 
-            VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 4) {
+            VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 6) {
                 // Role label
                 HStack(spacing: 4) {
                     if message.role == .assistant {
@@ -25,10 +25,10 @@ struct ChatBubbleView: View {
                             .font(.caption2)
                     }
                 }
+                .padding(.horizontal, 4)
 
                 // Message content
                 if message.role == .system {
-                    // System/error messages
                     HStack(spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .font(.caption)
@@ -37,25 +37,25 @@ struct ChatBubbleView: View {
                             .font(.callout)
                             .foregroundColor(.orange)
                     }
-                    .padding(10)
-                    .background(Color.orange.opacity(0.1))
-                    .cornerRadius(10)
+                    .padding(12)
+                    .background(Color.orange.opacity(0.08))
+                    .cornerRadius(12)
                 } else if message.role == .assistant {
-                    // Render Markdown for AI responses
                     Text(markdownAttributedString(from: message.text))
                         .font(.body)
                         .textSelection(.enabled)
-                        .padding(12)
-                        .background(bubbleBackground)
-                        .cornerRadius(14)
+                        .lineSpacing(3)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    // Plain text for user messages
                     Text(message.text)
                         .font(.body)
                         .textSelection(.enabled)
-                        .padding(12)
-                        .background(bubbleBackground)
-                        .foregroundColor(bubbleForeground)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .background(Color.accentColor)
+                        .foregroundColor(.white)
                         .cornerRadius(14)
                 }
 
@@ -80,11 +80,11 @@ struct ChatBubbleView: View {
                         .buttonStyle(.plain)
                         .foregroundColor(.accentColor)
                     }
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, 6)
                 }
             }
 
-            if message.role == .assistant || message.role == .system { Spacer(minLength: 60) }
+            if message.role == .assistant || message.role == .system { Spacer(minLength: 80) }
         }
     }
 
@@ -96,33 +96,62 @@ struct ChatBubbleView: View {
         }
     }
 
-    private var bubbleBackground: Color {
-        switch message.role {
-        case .user: return .accentColor
-        case .assistant: return Color(nsColor: .controlBackgroundColor)
-        case .system: return .orange.opacity(0.1)
-        }
-    }
-
-    private var bubbleForeground: Color {
-        switch message.role {
-        case .user: return .white
-        case .assistant: return .primary
-        case .system: return .orange
-        }
-    }
-
     /// Convert Markdown string to AttributedString for rich rendering
     private func markdownAttributedString(from text: String) -> AttributedString {
         do {
-            var attributed = try AttributedString(
+            let attributed = try AttributedString(
                 markdown: text,
                 options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
             )
             return attributed
         } catch {
-            // Fallback to plain text if parsing fails
             return AttributedString(text)
         }
     }
+}
+
+#if DEBUG
+extension ChatMessage {
+    static let previewUser = ChatMessage(
+        role: .user,
+        text: "Hello! Can you help me with SwiftUI previews?",
+        action: nil,
+        tokensUsed: nil,
+        model: nil
+    )
+
+    static let previewAssistant = ChatMessage(
+        role: .assistant,
+        text: "**Sure!** SwiftUI previews are easy to add.\n\nJust use `#Preview`.",
+        action: nil,
+        tokensUsed: 123,
+        model: "gpt-4"
+    )
+
+    static let previewSystem = ChatMessage(
+        role: .system,
+        text: "Something went wrong while loading messages.",
+        action: nil,
+        tokensUsed: nil,
+        model: nil
+    )
+}
+#endif
+
+#Preview("User message") {
+    ChatBubbleView(message: .previewUser)
+        .padding()
+        .frame(width: 400)
+}
+
+#Preview("Assistant message") {
+    ChatBubbleView(message: .previewAssistant)
+        .padding()
+        .frame(width: 400)
+}
+
+#Preview("System message") {
+    ChatBubbleView(message: .previewSystem)
+        .padding()
+        .frame(width: 400)
 }

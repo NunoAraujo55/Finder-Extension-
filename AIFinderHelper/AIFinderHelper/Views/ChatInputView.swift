@@ -4,7 +4,7 @@ struct ChatInputView: View {
     @ObservedObject var viewModel: ChatViewModel
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             TextField("Type a follow-up...", text: $viewModel.inputText)
                 .textFieldStyle(.roundedBorder)
                 .font(.body)
@@ -14,12 +14,14 @@ struct ChatInputView: View {
             Button(action: { viewModel.sendFollowUp() }) {
                 Image(systemName: "arrow.up.circle.fill")
                     .font(.title2)
-                    .foregroundColor(canSend ? .accentColor : .gray)
+                    .foregroundColor(canSend ? .accentColor : .gray.opacity(0.4))
             }
             .buttonStyle(.plain)
             .disabled(!canSend)
         }
-        .padding(12)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
+        .background(Color(nsColor: .windowBackgroundColor))
     }
 
     private var canSend: Bool {

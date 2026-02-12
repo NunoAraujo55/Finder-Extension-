@@ -50,6 +50,7 @@
 		A7725A29B5597DE9475FAE41 /* FileReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621C4BBE3FAEAB5333140241 /* FileReader.swift */; };
 		B6F2A46F6EF29FDFEB39B888 /* UsageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5318EC0688FCFCCD3166601 /* UsageView.swift */; };
 		CA35221DFA24B27A4D29E15A /* GeminiAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04F96D4AB8CA530BC29A6D0 /* GeminiAPIService.swift */; };
+		DB65ED4857C325080B5B8B12 /* OutlineSidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBF28736B124D7E160C4E048 /* OutlineSidebarView.swift */; };
 		DD6B615F4E540F04272FB3FE /* RetryHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E677C797516B1CA1A1F0D779 /* RetryHandler.swift */; };
 		E5B21375FDA6D90D01C2C92C /* ConfigManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B988B03D92EA6B7686D7708B /* ConfigManager.swift */; };
 		F05BA10B133F762489567B02 /* ChatWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBD3C7F4B544C6C4C8DE3B8F /* ChatWindowView.swift */; };
@@ -115,6 +116,7 @@
 		F297DC788E78F62E52C3B814 /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
 		F34D8B4FCD0831DD11E8E36F /* AIServiceFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceFactory.swift; sourceTree = "<group>"; };
 		F7C453031667E38CFD538FD3 /* ProcessingResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessingResult.swift; sourceTree = "<group>"; };
+		FBF28736B124D7E160C4E048 /* OutlineSidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineSidebarView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -164,6 +166,7 @@
 				1F6440E5B75CB0A3E87155AD /* ChatMessageListView.swift */,
 				EBD3C7F4B544C6C4C8DE3B8F /* ChatWindowView.swift */,
 				3C59476DCC63C49370D53D2E /* MenuBarView.swift */,
+				FBF28736B124D7E160C4E048 /* OutlineSidebarView.swift */,
 				F1561AEF4FE7FB624E099D58 /* SettingsView.swift */,
 				A5318EC0688FCFCCD3166601 /* UsageView.swift */,
 			);
@@ -349,6 +352,7 @@
 				CA35221DFA24B27A4D29E15A /* GeminiAPIService.swift in Sources */,
 				10EE2EB6E703E6725A68EDB7 /* KeychainManager.swift in Sources */,
 				59E25F9EEE3564BC36124E4A /* MenuBarView.swift in Sources */,
+				DB65ED4857C325080B5B8B12 /* OutlineSidebarView.swift in Sources */,
 				01A342F8A84ECC3A4E1C6B02 /* ProcessingResult.swift in Sources */,
 				76D03680FA33CAF57F5327DA /* ResultWriter.swift in Sources */,
 				6D3449A5320B0386D2DDFB27 /* RetryHandler.swift in Sources */,

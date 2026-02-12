@@ -2,26 +2,38 @@ import SwiftUI
 
 struct ChatWindowView: View {
     @ObservedObject var viewModel: ChatViewModel
+    @State private var scrollTarget: UUID?
+
+    private var headings: [OutlineHeading] {
+        OutlineParser.extractHeadings(from: viewModel.conversation.messages)
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Header
-            chatHeader
-            Divider()
-
-            // Messages or empty state
-            if viewModel.conversation.messages.isEmpty && !viewModel.isProcessing {
-                emptyState
-            } else {
-                ChatMessageListView(viewModel: viewModel)
+        HStack(spacing: 0) {
+            // Sidebar
+            if !headings.isEmpty {
+                OutlineSidebarView(headings: headings) { heading in
+                    scrollTarget = heading.messageID
+                }
+                Divider()
             }
 
-            Divider()
+            // Main content
+            VStack(spacing: 0) {
+                chatHeader
+                Divider()
 
-            // Input
-            ChatInputView(viewModel: viewModel)
+                if viewModel.conversation.messages.isEmpty && !viewModel.isProcessing {
+                    emptyState
+                } else {
+                    ChatMessageListView(viewModel: viewModel, scrollTarget: $scrollTarget)
+                }
+
+                Divider()
+                ChatInputView(viewModel: viewModel)
+            }
         }
-        .frame(minWidth: 500, minHeight: 400)
+        .frame(minWidth: 600, minHeight: 400)
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
@@ -57,17 +69,17 @@ struct ChatWindowView: View {
                     .foregroundColor(.secondary)
             }
 
-            // Model badge
             Text(ConfigManager.shared.currentModelDisplayName)
                 .font(.caption2)
                 .foregroundColor(.secondary)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
-                .background(Color.secondary.opacity(0.1))
+                .background(Color.secondary.opacity(0.08))
                 .cornerRadius(6)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(Color(nsColor: .windowBackgroundColor))
     }
 
     // MARK: - Empty State
@@ -77,7 +89,7 @@ struct ChatWindowView: View {
             Spacer()
             Image(systemName: "bubble.left.and.bubble.right")
                 .font(.system(size: 40))
-                .foregroundColor(.secondary.opacity(0.5))
+                .foregroundColor(.secondary.opacity(0.4))
             Text("No conversation yet")
                 .font(.title3)
                 .foregroundColor(.secondary)
@@ -88,5 +100,6 @@ struct ChatWindowView: View {
             Spacer()
         }
         .frame(maxWidth: .infinity)
+        .background(Color(nsColor: .textBackgroundColor))
     }
 }

@@ -131,9 +131,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let window = NSWindow(contentViewController: hostingController)
             window.title = "AI Finder Helper"
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
-            window.setContentSize(NSSize(width: 600, height: 500))
-            window.minSize = NSSize(width: 450, height: 350)
-            window.center()
+            window.setContentSize(NSSize(width: 780, height: 520))
+            window.minSize = NSSize(width: 600, height: 400)
+            // Position in top-right corner of the screen
+            if let screen = NSScreen.main {
+                let screenFrame = screen.visibleFrame
+                let windowSize = window.frame.size
+                let x = screenFrame.maxX - windowSize.width - 16
+                let y = screenFrame.maxY - windowSize.height - 16
+                window.setFrameOrigin(NSPoint(x: x, y: y))
+            }
             self.chatWindow = window
             window.makeKeyAndOrderFront(nil)
         }

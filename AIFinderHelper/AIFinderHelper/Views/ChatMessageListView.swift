@@ -2,11 +2,12 @@ import SwiftUI
 
 struct ChatMessageListView: View {
     @ObservedObject var viewModel: ChatViewModel
+    @Binding var scrollTarget: UUID?
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 16) {
+                LazyVStack(alignment: .leading, spacing: 20) {
                     ForEach(viewModel.conversation.messages) { message in
                         ChatBubbleView(message: message, onSave: {
                             if let url = viewModel.saveResponse(message) {
@@ -29,13 +30,25 @@ struct ChatMessageListView: View {
                         .id("processing-indicator")
                     }
                 }
-                .padding()
+                .padding(.horizontal, 28)
+                .padding(.vertical, 20)
             }
+            .background(Color(nsColor: .textBackgroundColor))
             .onChange(of: viewModel.conversation.messages.count) { _ in
                 scrollToBottom(proxy: proxy)
             }
             .onChange(of: viewModel.isProcessing) { _ in
                 scrollToBottom(proxy: proxy)
+            }
+            .onChange(of: scrollTarget) { target in
+                guard let target = target else { return }
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    proxy.scrollTo(target, anchor: .top)
+                }
+                // Reset to allow re-selecting the same heading
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    scrollTarget = nil
+                }
             }
         }
     }
