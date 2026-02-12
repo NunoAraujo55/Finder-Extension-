@@ -6,7 +6,7 @@ struct ChatBubbleView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            if message.role == .user { Spacer(minLength: 80) }
+            if message.role == .user { Spacer(minLength: 40) }
 
             VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 6) {
                 // Role label
@@ -17,7 +17,7 @@ struct ChatBubbleView: View {
                             .foregroundColor(.accentColor)
                     }
                     Text(roleLabel)
-                        .font(.caption2)
+                        .font(.system(.caption2, design: .rounded))
                         .fontWeight(.medium)
                         .foregroundColor(.secondary)
                     if message.role == .user, let action = message.action {
@@ -34,23 +34,23 @@ struct ChatBubbleView: View {
                             .font(.caption)
                             .foregroundColor(.orange)
                         Text(message.text)
-                            .font(.callout)
+                            .font(.system(.callout, design: .rounded))
                             .foregroundColor(.orange)
                     }
                     .padding(12)
                     .background(Color.orange.opacity(0.08))
                     .cornerRadius(12)
                 } else if message.role == .assistant {
-                    Text(markdownAttributedString(from: message.text))
-                        .font(.body)
+                    Text(styledAttributedString(from: message.text))
+                        .font(.system(size: 14, weight: .regular, design: .rounded))
                         .textSelection(.enabled)
-                        .lineSpacing(3)
+                        .lineSpacing(6)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 14)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     Text(message.text)
-                        .font(.body)
+                        .font(.system(size: 14, weight: .regular, design: .rounded))
                         .textSelection(.enabled)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
@@ -64,18 +64,18 @@ struct ChatBubbleView: View {
                     HStack(spacing: 12) {
                         if let tokens = message.tokensUsed {
                             Text("\(tokens) tokens")
-                                .font(.caption2)
+                                .font(.system(.caption2, design: .rounded))
                                 .foregroundColor(.secondary)
                         }
                         if let model = message.model {
                             Text(model)
-                                .font(.caption2)
+                                .font(.system(.caption2, design: .rounded))
                                 .foregroundColor(.secondary)
                         }
                         Spacer()
                         Button(action: { onSave?() }) {
                             Label("Save", systemImage: "square.and.arrow.down")
-                                .font(.caption)
+                                .font(.system(.caption, design: .rounded))
                         }
                         .buttonStyle(.plain)
                         .foregroundColor(.accentColor)
@@ -84,7 +84,7 @@ struct ChatBubbleView: View {
                 }
             }
 
-            if message.role == .assistant || message.role == .system { Spacer(minLength: 80) }
+            if message.role == .assistant || message.role == .system { Spacer(minLength: 40) }
         }
     }
 
@@ -96,13 +96,23 @@ struct ChatBubbleView: View {
         }
     }
 
-    /// Convert Markdown string to AttributedString for rich rendering
-    private func markdownAttributedString(from text: String) -> AttributedString {
+    /// Convert Markdown text to styled AttributedString with bold words in blue
+    private func styledAttributedString(from text: String) -> AttributedString {
         do {
-            let attributed = try AttributedString(
+            var attributed = try AttributedString(
                 markdown: text,
                 options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
             )
+
+            // Make bold/strong runs appear in blue
+            for run in attributed.runs {
+                if let inlinePresentationIntent = run.inlinePresentationIntent,
+                   inlinePresentationIntent.contains(.stronglyEmphasized) {
+                    let range = run.range
+                    attributed[range].foregroundColor = .blue
+                }
+            }
+
             return attributed
         } catch {
             return AttributedString(text)
