@@ -27,6 +27,16 @@ struct SettingsView: View {
                     Label("General", systemImage: "gear")
                 }
 
+            SubscriptionSettingsView()
+                .tabItem {
+                    Label("Subscription", systemImage: "crown")
+                }
+
+            customPromptsTab
+                .tabItem {
+                    Label("Prompts", systemImage: "text.cursor")
+                }
+
             usageTab
                 .tabItem {
                     Label("Usage", systemImage: "chart.bar")
@@ -37,7 +47,7 @@ struct SettingsView: View {
                     Label("About", systemImage: "info.circle")
                 }
         }
-        .frame(width: 500, height: 440)
+        .frame(width: 500, height: 500)
         .onAppear {
             loadKeyForCurrentProvider()
         }
@@ -58,7 +68,7 @@ struct SettingsView: View {
                         .font(.headline)
 
                     Picker("Model", selection: $config.selectedModel) {
-                        ForEach(AIModel.allCases) { model in
+                        ForEach(SubscriptionManager.shared.availableModels(), id: \.self) { model in
                             VStack(alignment: .leading) {
                                 Text(model.displayName)
                                 Text(model.description)
@@ -70,6 +80,18 @@ struct SettingsView: View {
                     }
                     .labelsHidden()
                     .pickerStyle(.radioGroup)
+
+                    if SubscriptionManager.shared.isManagedKeyEnabled {
+                        HStack(spacing: 6) {
+                            Image(systemName: "checkmark.shield.fill")
+                                .foregroundColor(.green)
+                            Text("Using managed API key (\(SubscriptionManager.shared.managedKeyDailyActionsRemaining) actions remaining today)")
+                                .font(.caption)
+                        }
+                        .padding(8)
+                        .background(Color.green.opacity(0.08))
+                        .cornerRadius(8)
+                    }
                 }
 
                 Divider()
@@ -129,6 +151,27 @@ struct SettingsView: View {
                 }
             }
             .padding(20)
+        }
+    }
+
+    // MARK: - Custom Prompts Tab
+
+    private var customPromptsTab: some View {
+        if SubscriptionManager.shared.isFeatureUnlocked(.customPrompts) {
+            AnyView(CustomPromptsView())
+        } else {
+            AnyView(
+                VStack(spacing: 16) {
+                    Spacer()
+                    UpgradePromptView(feature: .customPrompts)
+                    Text("Create your own prompts that appear in the Finder context menu.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                    Spacer()
+                }
+                .padding(20)
+            )
         }
     }
 

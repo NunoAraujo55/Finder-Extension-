@@ -69,6 +69,22 @@ class FinderSyncExtension: FIFinderSync {
             menu.addItem(item)
         }
 
+        // Load custom prompts from shared UserDefaults
+        let customPrompts = loadCustomPrompts()
+        if !customPrompts.isEmpty {
+            menu.addItem(.separator())
+            for (index, prompt) in customPrompts.enumerated() {
+                let item = NSMenuItem(
+                    title: prompt.name,
+                    action: #selector(handleAction(_:)),
+                    keyEquivalent: ""
+                )
+                // Use tags starting at 1000 to avoid collision with built-in actions
+                item.tag = 1000 + index
+                menu.addItem(item)
+            }
+        }
+
         menu.addItem(.separator())
 
         let settingsItem = NSMenuItem(
@@ -82,11 +98,46 @@ class FinderSyncExtension: FIFinderSync {
         return menu
     }
 
+    // MARK: - Custom Prompts
+
+    private func loadCustomPrompts() -> [CustomPrompt] {
+        guard let data = UserDefaults.shared.data(forKey: "customPrompts"),
+              let prompts = try? JSONDecoder().decode([CustomPrompt].self, from: data) else {
+            return []
+        }
+        return prompts
+    }
+
     // MARK: - Action Handling
 
     @objc func handleAction(_ sender: NSMenuItem) {
         guard let items = FIFinderSyncController.default().selectedItemURLs(),
               let fileURL = items.first else {
+            return
+        }
+
+        // Custom prompt tags start at 1000
+        if sender.tag >= 1000 {
+            let customPrompts = loadCustomPrompts()
+            let index = sender.tag - 1000
+            guard index < customPrompts.count else { return }
+            let prompt = customPrompts[index]
+
+            let payload = "custom_\(prompt.id.uuidString)|\(fileURL.absoluteString)"
+            DistributedNotificationCenter.default().postNotificationName(
+                .init("com.aifinderhelper.processRequest"),
+                object: payload,
+                userInfo: nil,
+                deliverImmediately: true
+            )
+
+            let bundleID = "com.aifinderhelper.app"
+            if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
+                NSWorkspace.shared.openApplication(
+                    at: url,
+                    configuration: NSWorkspace.OpenConfiguration()
+                )
+            }
             return
         }
 

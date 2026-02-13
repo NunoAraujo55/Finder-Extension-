@@ -10,12 +10,24 @@ struct ChatWindowView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            // Sidebar
+            // Sidebar (Pro feature)
             if !headings.isEmpty {
-                OutlineSidebarView(headings: headings) { heading in
-                    scrollTarget = heading.messageID
+                if SubscriptionManager.shared.isFeatureUnlocked(.outlineSidebar) {
+                    OutlineSidebarView(headings: headings) { heading in
+                        scrollTarget = heading.messageID
+                    }
+                    Divider()
+                } else {
+                    VStack {
+                        Spacer()
+                        UpgradePromptView(feature: .outlineSidebar)
+                            .padding(12)
+                        Spacer()
+                    }
+                    .frame(width: 180)
+                    .background(Color(nsColor: .controlBackgroundColor).opacity(0.5))
+                    Divider()
                 }
-                Divider()
             }
 
             // Main content

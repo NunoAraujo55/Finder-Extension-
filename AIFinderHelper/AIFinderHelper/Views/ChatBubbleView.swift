@@ -73,12 +73,19 @@ struct ChatBubbleView: View {
                                 .foregroundColor(.secondary)
                         }
                         Spacer()
-                        Button(action: { onSave?() }) {
-                            Label("Save", systemImage: "square.and.arrow.down")
-                                .font(.system(.caption, design: .rounded))
+                        if SubscriptionManager.shared.isFeatureUnlocked(.exportSave) {
+                            Button(action: { onSave?() }) {
+                                Label("Save", systemImage: "square.and.arrow.down")
+                                    .font(.system(.caption, design: .rounded))
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundColor(.accentColor)
+                        } else {
+                            Label("Save", systemImage: "lock.fill")
+                                .font(.system(.caption2, design: .rounded))
+                                .foregroundColor(.secondary)
+                                .help("Upgrade to Pro to save responses")
                         }
-                        .buttonStyle(.plain)
-                        .foregroundColor(.accentColor)
                     }
                     .padding(.horizontal, 6)
                 }

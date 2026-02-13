@@ -27,6 +27,15 @@ struct AIServiceError: Error, LocalizedError {
     }
 }
 
+/// Quota-related errors for managed key usage
+enum QuotaError: Error, LocalizedError {
+    case dailyLimitReached
+
+    var errorDescription: String? {
+        "Daily limit reached (50 actions/day with managed key). Add your own API key in Settings or wait until tomorrow."
+    }
+}
+
 /// Protocol that all AI services must conform to
 protocol AIServiceProtocol {
     func sendRequest(action: AIAction, content: String, model: String, apiKey: String) async throws -> AIResponse

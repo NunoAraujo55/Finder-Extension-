@@ -88,13 +88,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // MARK: - Process Request (from Finder extension → chat window)
 
     @objc private func handleProcessRequest(_ notification: Notification) {
-        guard let payload = (notification as NSNotification).object as? String else { return }
+        guard let payload = (notification as NSNotification).object as? String else {
+            NSLog("[AIFinderHelper] handleProcessRequest: no payload")
+            return
+        }
+
+        NSLog("[AIFinderHelper] handleProcessRequest payload: %@", payload)
 
         let components = payload.split(separator: "|", maxSplits: 1)
-        guard components.count == 2,
-              let action = AIAction(rawValue: String(components[0])),
-              let fileURL = URL(string: String(components[1])) else { return }
+        guard components.count == 2 else {
+            NSLog("[AIFinderHelper] handleProcessRequest: bad component count")
+            return
+        }
 
+        let actionPart = String(components[0])
+        guard let fileURL = URL(string: String(components[1])) else {
+            NSLog("[AIFinderHelper] handleProcessRequest: bad file URL")
+            return
+        }
+
+        // Check if this is a custom prompt (format: "custom_<uuid>")
+        if actionPart.hasPrefix("custom_") {
+            let uuidString = String(actionPart.dropFirst("custom_".count))
+            NSLog("[AIFinderHelper] custom prompt UUID string: %@", uuidString)
+            guard let promptID = UUID(uuidString: uuidString) else {
+                NSLog("[AIFinderHelper] handleProcessRequest: bad UUID")
+                return
+            }
+            DispatchQueue.main.async { [weak self] in
+                NSLog("[AIFinderHelper] opening chat window for custom prompt")
+                self?.openChatWindow(fileURL: fileURL, customPromptID: promptID)
+            }
+            return
+        }
+
+        // Standard built-in action
+        guard let action = AIAction(rawValue: actionPart) else {
+            NSLog("[AIFinderHelper] handleProcessRequest: unknown action %@", actionPart)
+            return
+        }
         DispatchQueue.main.async { [weak self] in
             self?.openChatWindow(fileURL: fileURL, action: action)
         }
@@ -102,7 +134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: - Chat Window
 
-    func openChatWindow(fileURL: URL? = nil, action: AIAction? = nil) {
+    func openChatWindow(fileURL: URL? = nil, action: AIAction? = nil, customPromptID: UUID? = nil) {
         dismissPopover()
 
         let viewModel: ChatViewModel
@@ -151,7 +183,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         wireProcessingAnimation(viewModel: viewModel)
 
         // Start processing if file was provided
-        if let fileURL = fileURL, let action = action {
+        if let fileURL = fileURL, let customPromptID = customPromptID {
+            viewModel.startFromFinderCustomPrompt(fileURL: fileURL, promptID: customPromptID)
+        } else if let fileURL = fileURL, let action = action {
             viewModel.startFromFinder(fileURL: fileURL, action: action)
         }
     }

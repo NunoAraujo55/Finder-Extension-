@@ -40,6 +40,19 @@ struct UsageView: View {
                 )
             }
 
+            // Managed Key Quota
+            if SubscriptionManager.shared.isManagedKeyEnabled {
+                HStack(spacing: 16) {
+                    statCard(
+                        title: "Managed Quota",
+                        value: "\(SubscriptionManager.shared.managedKeyDailyActionsRemaining)",
+                        subtitle: "remaining",
+                        icon: "gauge.with.dots.needle.50percent",
+                        color: .cyan
+                    )
+                }
+            }
+
             // Recent Activity
             Text("Recent Activity")
                 .font(.headline)

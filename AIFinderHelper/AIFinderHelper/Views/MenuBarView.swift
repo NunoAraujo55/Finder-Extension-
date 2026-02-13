@@ -3,6 +3,7 @@ import SwiftUI
 struct MenuBarView: View {
     @StateObject private var config = ConfigManager.shared
     @StateObject private var usage = UsageRepository.shared
+    @StateObject private var subscription = SubscriptionManager.shared
 
     var onOpenSettings: (() -> Void)?
     var onOpenOutputFolder: (() -> Void)?
@@ -48,11 +49,27 @@ struct MenuBarView: View {
                 )
 
                 statusRow(
+                    icon: "crown",
+                    label: "Plan",
+                    value: subscription.currentTier.displayName,
+                    color: subscription.currentTier == .pro ? .orange : .secondary
+                )
+
+                statusRow(
                     icon: "chart.bar",
                     label: "Today",
                     value: "\(usage.usageStats.todayRequests) requests",
                     color: .secondary
                 )
+
+                if subscription.isManagedKeyEnabled {
+                    statusRow(
+                        icon: "gauge.with.dots.needle.50percent",
+                        label: "Quota",
+                        value: "\(subscription.managedKeyDailyActionsRemaining)/50",
+                        color: subscription.managedKeyDailyActionsRemaining > 10 ? .green : .orange
+                    )
+                }
             }
             .padding()
 

@@ -8,9 +8,11 @@
 
 /* Begin PBXBuildFile section */
 		01A342F8A84ECC3A4E1C6B02 /* ProcessingResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7C453031667E38CFD538FD3 /* ProcessingResult.swift */; };
+		02778A538B89A51010E4F4E0 /* UpgradePromptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348D3FE3969F6905DE0A1ADF /* UpgradePromptView.swift */; };
 		05955AA70FE0D8FCB1688648 /* ClaudeAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC38C2DCFD0A8AD312C6496D /* ClaudeAPIService.swift */; };
 		05E2715854F045861090C4FD /* ChatInputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5481A3BA760177BDC3C1102 /* ChatInputView.swift */; };
 		10EE2EB6E703E6725A68EDB7 /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F061EEE1E96D219D20242FFC /* KeychainManager.swift */; };
+		1386FA2F42924A8438CCF6E1 /* CustomPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543A37D9D33877F837A19B8A /* CustomPrompt.swift */; };
 		13EC35BB144D7590251FD484 /* ChatMessageListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F6440E5B75CB0A3E87155AD /* ChatMessageListView.swift */; };
 		165AA32868A7064D99BE3974 /* FinderExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3AB9D0C87C72E8BA2B6A3695 /* FinderExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		16ED69F91054CC565AA1F539 /* MenuManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58EA0901B9BA8190701532E3 /* MenuManager.swift */; };
@@ -21,11 +23,13 @@
 		2D07E3E847195A6947C2A472 /* ChatMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F297DC788E78F62E52C3B814 /* ChatMessage.swift */; };
 		2F78544A8767D74A0AD29F59 /* AIAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 340842CAC893A0D8964A5DF5 /* AIAction.swift */; };
 		33BF062442D6D1C4F81E160E /* AIServiceFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34D8B4FCD0831DD11E8E36F /* AIServiceFactory.swift */; };
+		34679949E645B9D74E1A771B /* CustomPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 543A37D9D33877F837A19B8A /* CustomPrompt.swift */; };
 		3B5149F720FE028DA8F20B93 /* FinderSync.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5D751AEBD2CA088F8FE7118B /* FinderSync.framework */; };
 		3C0799A6A622A2B5003C1AC6 /* UsageRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEEFC7BBEE6698A0C578DA80 /* UsageRepository.swift */; };
 		40717A0EF324A3A09C535062 /* FileProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C63A1588BE28AE6689B4EF /* FileProcessor.swift */; };
 		409767F3C9C844AAC640DC0B /* ResultWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6060BFD9D37D05A6AD043795 /* ResultWriter.swift */; };
 		4576763CDD7A5F396C774E6C /* ChatBubbleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF4F28183AD71BE63802B6C /* ChatBubbleView.swift */; };
+		46512A43639B8F3BC6D19818 /* CustomPromptsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59221CE04642B2A29B7437EF /* CustomPromptsView.swift */; };
 		4904A8C575A3043561F5F6DF /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9C91D6BA9992EE42041FB9A /* Config.swift */; };
 		59E25F9EEE3564BC36124E4A /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C59476DCC63C49370D53D2E /* MenuBarView.swift */; };
 		5BEC51993A021BEC8CD014B7 /* AIAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 340842CAC893A0D8964A5DF5 /* AIAction.swift */; };
@@ -43,15 +47,23 @@
 		76D03680FA33CAF57F5327DA /* ResultWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6060BFD9D37D05A6AD043795 /* ResultWriter.swift */; };
 		7B1F74F7BA9AE272597BC5CD /* AIServiceProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 925FC45E6881C915E4039F7C /* AIServiceProtocol.swift */; };
 		7F38DA0D26CEAF9A1A5BFEBA /* AIServiceFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F34D8B4FCD0831DD11E8E36F /* AIServiceFactory.swift */; };
+		82137CD94C6CD00BC542E796 /* CustomPromptManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19E18E1A2F875297DB2F280 /* CustomPromptManager.swift */; };
 		859B8230EF5A16551F60EA92 /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA1E8798F09A1FE90F0AD50B /* ChatViewModel.swift */; };
+		89C8FA99556F93BD073AD6D7 /* QuotaExhaustedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ABCB577C804DDB8892C63FE /* QuotaExhaustedView.swift */; };
 		8D656BE78D4D18E7D05B793E /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F061EEE1E96D219D20242FFC /* KeychainManager.swift */; };
 		9060A9AACDEFA7D7B6B4ACC4 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF6B6142E13E35FAA5036DB9 /* AppDelegate.swift */; };
 		9FD2162DF2450F8C5E4561AE /* FinderSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7910FC44F2C54B8387EA7D0 /* FinderSync.swift */; };
 		A7725A29B5597DE9475FAE41 /* FileReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 621C4BBE3FAEAB5333140241 /* FileReader.swift */; };
+		B1FF02AF8696053D0286869B /* SubscriptionSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D150F26501E10540A5519203 /* SubscriptionSettingsView.swift */; };
+		B24E4A61F7FA473FA0B463B1 /* CustomPromptManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F19E18E1A2F875297DB2F280 /* CustomPromptManager.swift */; };
+		B63643D4CE90A56A42F1F32A /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0256AD93DD2BF8050604FAC1 /* SubscriptionManager.swift */; };
 		B6F2A46F6EF29FDFEB39B888 /* UsageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5318EC0688FCFCCD3166601 /* UsageView.swift */; };
+		C1D3A108139B2491068C72DB /* Subscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A49BD27CC46C826B6699614 /* Subscription.swift */; };
 		CA35221DFA24B27A4D29E15A /* GeminiAPIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E04F96D4AB8CA530BC29A6D0 /* GeminiAPIService.swift */; };
+		D3654618C7CE9BABCD6839DD /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0256AD93DD2BF8050604FAC1 /* SubscriptionManager.swift */; };
 		DB65ED4857C325080B5B8B12 /* OutlineSidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBF28736B124D7E160C4E048 /* OutlineSidebarView.swift */; };
 		DD6B615F4E540F04272FB3FE /* RetryHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E677C797516B1CA1A1F0D779 /* RetryHandler.swift */; };
+		E173FA4BA638F03F518C187F /* Subscription.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A49BD27CC46C826B6699614 /* Subscription.swift */; };
 		E5B21375FDA6D90D01C2C92C /* ConfigManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B988B03D92EA6B7686D7708B /* ConfigManager.swift */; };
 		F05BA10B133F762489567B02 /* ChatWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBD3C7F4B544C6C4C8DE3B8F /* ChatWindowView.swift */; };
 		F62B1B24C67E9DE75C695EB8 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1561AEF4FE7FB624E099D58 /* SettingsView.swift */; };
@@ -82,13 +94,19 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0256AD93DD2BF8050604FAC1 /* SubscriptionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionManager.swift; sourceTree = "<group>"; };
+		0ABCB577C804DDB8892C63FE /* QuotaExhaustedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuotaExhaustedView.swift; sourceTree = "<group>"; };
 		0DCBA73FB2A8AE5FCB443F1A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		1F6440E5B75CB0A3E87155AD /* ChatMessageListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessageListView.swift; sourceTree = "<group>"; };
 		271BB0E44F99C162A0EE1255 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		340842CAC893A0D8964A5DF5 /* AIAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIAction.swift; sourceTree = "<group>"; };
+		348D3FE3969F6905DE0A1ADF /* UpgradePromptView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpgradePromptView.swift; sourceTree = "<group>"; };
+		3A49BD27CC46C826B6699614 /* Subscription.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Subscription.swift; sourceTree = "<group>"; };
 		3AB9D0C87C72E8BA2B6A3695 /* FinderExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FinderExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		3C59476DCC63C49370D53D2E /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
+		543A37D9D33877F837A19B8A /* CustomPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomPrompt.swift; sourceTree = "<group>"; };
 		58EA0901B9BA8190701532E3 /* MenuManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuManager.swift; sourceTree = "<group>"; };
+		59221CE04642B2A29B7437EF /* CustomPromptsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomPromptsView.swift; sourceTree = "<group>"; };
 		5D751AEBD2CA088F8FE7118B /* FinderSync.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = FinderSync.framework; path = System/Library/Frameworks/FinderSync.framework; sourceTree = SDKROOT; };
 		6060BFD9D37D05A6AD043795 /* ResultWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultWriter.swift; sourceTree = "<group>"; };
 		621C4BBE3FAEAB5333140241 /* FileReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileReader.swift; sourceTree = "<group>"; };
@@ -104,6 +122,7 @@
 		BC38C2DCFD0A8AD312C6496D /* ClaudeAPIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeAPIService.swift; sourceTree = "<group>"; };
 		C5481A3BA760177BDC3C1102 /* ChatInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatInputView.swift; sourceTree = "<group>"; };
 		C9C91D6BA9992EE42041FB9A /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		D150F26501E10540A5519203 /* SubscriptionSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionSettingsView.swift; sourceTree = "<group>"; };
 		D7956E1ACE1C6B67507CA702 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DEEFC7BBEE6698A0C578DA80 /* UsageRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageRepository.swift; sourceTree = "<group>"; };
 		E04F96D4AB8CA530BC29A6D0 /* GeminiAPIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeminiAPIService.swift; sourceTree = "<group>"; };
@@ -113,6 +132,7 @@
 		EBD3C7F4B544C6C4C8DE3B8F /* ChatWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatWindowView.swift; sourceTree = "<group>"; };
 		F061EEE1E96D219D20242FFC /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
 		F1561AEF4FE7FB624E099D58 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F19E18E1A2F875297DB2F280 /* CustomPromptManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomPromptManager.swift; sourceTree = "<group>"; };
 		F297DC788E78F62E52C3B814 /* ChatMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatMessage.swift; sourceTree = "<group>"; };
 		F34D8B4FCD0831DD11E8E36F /* AIServiceFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceFactory.swift; sourceTree = "<group>"; };
 		F7C453031667E38CFD538FD3 /* ProcessingResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessingResult.swift; sourceTree = "<group>"; };
@@ -165,9 +185,13 @@
 				C5481A3BA760177BDC3C1102 /* ChatInputView.swift */,
 				1F6440E5B75CB0A3E87155AD /* ChatMessageListView.swift */,
 				EBD3C7F4B544C6C4C8DE3B8F /* ChatWindowView.swift */,
+				59221CE04642B2A29B7437EF /* CustomPromptsView.swift */,
 				3C59476DCC63C49370D53D2E /* MenuBarView.swift */,
 				FBF28736B124D7E160C4E048 /* OutlineSidebarView.swift */,
+				0ABCB577C804DDB8892C63FE /* QuotaExhaustedView.swift */,
 				F1561AEF4FE7FB624E099D58 /* SettingsView.swift */,
+				D150F26501E10540A5519203 /* SubscriptionSettingsView.swift */,
+				348D3FE3969F6905DE0A1ADF /* UpgradePromptView.swift */,
 				A5318EC0688FCFCCD3166601 /* UsageView.swift */,
 			);
 			path = Views;
@@ -180,12 +204,14 @@
 				925FC45E6881C915E4039F7C /* AIServiceProtocol.swift */,
 				BC38C2DCFD0A8AD312C6496D /* ClaudeAPIService.swift */,
 				B988B03D92EA6B7686D7708B /* ConfigManager.swift */,
+				F19E18E1A2F875297DB2F280 /* CustomPromptManager.swift */,
 				B7C63A1588BE28AE6689B4EF /* FileProcessor.swift */,
 				621C4BBE3FAEAB5333140241 /* FileReader.swift */,
 				E04F96D4AB8CA530BC29A6D0 /* GeminiAPIService.swift */,
 				F061EEE1E96D219D20242FFC /* KeychainManager.swift */,
 				6060BFD9D37D05A6AD043795 /* ResultWriter.swift */,
 				E677C797516B1CA1A1F0D779 /* RetryHandler.swift */,
+				0256AD93DD2BF8050604FAC1 /* SubscriptionManager.swift */,
 				DEEFC7BBEE6698A0C578DA80 /* UsageRepository.swift */,
 			);
 			path = Services;
@@ -223,7 +249,9 @@
 				F297DC788E78F62E52C3B814 /* ChatMessage.swift */,
 				C9C91D6BA9992EE42041FB9A /* Config.swift */,
 				6FBA1E06BD8286934B96B7F0 /* Conversation.swift */,
+				543A37D9D33877F837A19B8A /* CustomPrompt.swift */,
 				F7C453031667E38CFD538FD3 /* ProcessingResult.swift */,
+				3A49BD27CC46C826B6699614 /* Subscription.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -347,6 +375,9 @@
 				186B777860DF485D174E84E8 /* Config.swift in Sources */,
 				E5B21375FDA6D90D01C2C92C /* ConfigManager.swift in Sources */,
 				1CA012229EABD16933392780 /* Conversation.swift in Sources */,
+				1386FA2F42924A8438CCF6E1 /* CustomPrompt.swift in Sources */,
+				B24E4A61F7FA473FA0B463B1 /* CustomPromptManager.swift in Sources */,
+				46512A43639B8F3BC6D19818 /* CustomPromptsView.swift in Sources */,
 				40717A0EF324A3A09C535062 /* FileProcessor.swift in Sources */,
 				A7725A29B5597DE9475FAE41 /* FileReader.swift in Sources */,
 				CA35221DFA24B27A4D29E15A /* GeminiAPIService.swift in Sources */,
@@ -354,9 +385,14 @@
 				59E25F9EEE3564BC36124E4A /* MenuBarView.swift in Sources */,
 				DB65ED4857C325080B5B8B12 /* OutlineSidebarView.swift in Sources */,
 				01A342F8A84ECC3A4E1C6B02 /* ProcessingResult.swift in Sources */,
+				89C8FA99556F93BD073AD6D7 /* QuotaExhaustedView.swift in Sources */,
 				76D03680FA33CAF57F5327DA /* ResultWriter.swift in Sources */,
 				6D3449A5320B0386D2DDFB27 /* RetryHandler.swift in Sources */,
 				F62B1B24C67E9DE75C695EB8 /* SettingsView.swift in Sources */,
+				C1D3A108139B2491068C72DB /* Subscription.swift in Sources */,
+				B63643D4CE90A56A42F1F32A /* SubscriptionManager.swift in Sources */,
+				B1FF02AF8696053D0286869B /* SubscriptionSettingsView.swift in Sources */,
+				02778A538B89A51010E4F4E0 /* UpgradePromptView.swift in Sources */,
 				3C0799A6A622A2B5003C1AC6 /* UsageRepository.swift in Sources */,
 				B6F2A46F6EF29FDFEB39B888 /* UsageView.swift in Sources */,
 			);
@@ -374,6 +410,8 @@
 				4904A8C575A3043561F5F6DF /* Config.swift in Sources */,
 				734A2FDBF215D1D3B0E7DAAD /* ConfigManager.swift in Sources */,
 				19B40C5489A734670E0F1361 /* Conversation.swift in Sources */,
+				34679949E645B9D74E1A771B /* CustomPrompt.swift in Sources */,
+				82137CD94C6CD00BC542E796 /* CustomPromptManager.swift in Sources */,
 				5E87FD96E90CD529D08B9D8B /* FileProcessor.swift in Sources */,
 				2814369E01A4F6463E79EB9D /* FileReader.swift in Sources */,
 				9FD2162DF2450F8C5E4561AE /* FinderSync.swift in Sources */,
@@ -383,6 +421,8 @@
 				62129CC90F5EABFC3498D33F /* ProcessingResult.swift in Sources */,
 				409767F3C9C844AAC640DC0B /* ResultWriter.swift in Sources */,
 				DD6B615F4E540F04272FB3FE /* RetryHandler.swift in Sources */,
+				E173FA4BA638F03F518C187F /* Subscription.swift in Sources */,
+				D3654618C7CE9BABCD6839DD /* SubscriptionManager.swift in Sources */,
 				646AE2A40307C17715682D83 /* UsageRepository.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

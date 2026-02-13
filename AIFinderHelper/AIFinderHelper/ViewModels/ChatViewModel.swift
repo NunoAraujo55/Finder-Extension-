@@ -11,6 +11,7 @@ final class ChatViewModel: ObservableObject {
     @Published var inputText: String = ""
     @Published var isProcessing: Bool = false
     @Published var errorMessage: String?
+    @Published var quotaExhausted: Bool = false
 
     // MARK: - Dependencies (DIP)
 
@@ -20,6 +21,7 @@ final class ChatViewModel: ObservableObject {
     private let keychain: APIKeyManaging
     private let configManager: ConfigManager
     private let usageRepository: UsageTracking
+    private let subscriptionManager: SubscriptionManaging
 
     // MARK: - Init
 
@@ -30,7 +32,8 @@ final class ChatViewModel: ObservableObject {
         serviceFactory: AIServiceResolving = AIServiceFactory.shared,
         keychain: APIKeyManaging = KeychainManager.shared,
         configManager: ConfigManager = ConfigManager.shared,
-        usageRepository: UsageTracking = UsageRepository.shared
+        usageRepository: UsageTracking = UsageRepository.shared,
+        subscriptionManager: SubscriptionManaging = SubscriptionManager.shared
     ) {
         self.conversation = conversation
         self.fileReader = fileReader
@@ -39,6 +42,7 @@ final class ChatViewModel: ObservableObject {
         self.keychain = keychain
         self.configManager = configManager
         self.usageRepository = usageRepository
+        self.subscriptionManager = subscriptionManager
     }
 
     // MARK: - Finder-Triggered Processing
@@ -58,6 +62,26 @@ final class ChatViewModel: ObservableObject {
         Task { await processFileAction(fileURL: fileURL, action: action) }
     }
 
+    // MARK: - Custom Prompt from Finder
+
+    func startFromFinderCustomPrompt(fileURL: URL, promptID: UUID) {
+        guard let customPrompt = CustomPromptManager.shared.prompt(byID: promptID) else {
+            errorMessage = "Custom prompt not found"
+            return
+        }
+
+        conversation.sourceFileURL = fileURL
+
+        let userMessage = ChatMessage(
+            role: .user,
+            text: "\(customPrompt.name): \(fileURL.lastPathComponent)",
+            sourceFileName: fileURL.lastPathComponent
+        )
+        conversation.addMessage(userMessage)
+
+        Task { await processCustomPrompt(fileURL: fileURL, customPrompt: customPrompt) }
+    }
+
     // MARK: - Follow-Up from Chat Input
 
     func sendFollowUp() {
@@ -71,10 +95,13 @@ final class ChatViewModel: ObservableObject {
         Task { await processFollowUp(prompt: text) }
     }
 
-    // MARK: - Save/Download Response
+    // MARK: - Save/Download Response (Pro feature)
 
     func saveResponse(_ message: ChatMessage) -> URL? {
         guard message.role == .assistant else { return nil }
+
+        // Gate behind Pro
+        guard subscriptionManager.isFeatureUnlocked(.exportSave) else { return nil }
 
         let action = message.action ?? conversation.originalAction ?? .summarize
         let sourceFile = conversation.sourceFileURL?.lastPathComponent ?? "chat"
@@ -90,11 +117,34 @@ final class ChatViewModel: ObservableObject {
         )
     }
 
+    // MARK: - API Key Resolution
+
+    private func resolveAPIKey(for provider: AIProvider) throws -> (key: String, isManaged: Bool) {
+        // If managed key is enabled, use managed key with quota check
+        if subscriptionManager.isManagedKeyEnabled {
+            guard subscriptionManager.canPerformManagedKeyAction() else {
+                quotaExhausted = true
+                throw QuotaError.dailyLimitReached
+            }
+            guard let managedKey = subscriptionManager.managedAPIKey(for: provider) else {
+                throw AIServiceError.noAPIKey(provider: provider)
+            }
+            return (managedKey, true)
+        }
+
+        // Otherwise use user's own key from keychain
+        guard let userKey = keychain.getAPIKey(for: provider) else {
+            throw AIServiceError.noAPIKey(provider: provider)
+        }
+        return (userKey, false)
+    }
+
     // MARK: - Private: File Action Processing
 
     private func processFileAction(fileURL: URL, action: AIAction) async {
         isProcessing = true
         errorMessage = nil
+        quotaExhausted = false
 
         do {
             let content = try fileReader.readContent(at: fileURL)
@@ -108,16 +158,14 @@ final class ChatViewModel: ObservableObject {
             let provider = configManager.selectedProvider
             let model = configManager.selectedModel
 
-            guard let apiKey = keychain.getAPIKey(for: provider) else {
-                throw AIServiceError.noAPIKey(provider: provider)
-            }
+            let resolved = try resolveAPIKey(for: provider)
 
             let service = serviceFactory.service(for: provider)
             let response = try await service.sendRequest(
                 action: action,
                 content: content,
                 model: model.modelID,
-                apiKey: apiKey
+                apiKey: resolved.key
             )
 
             let assistantMessage = ChatMessage(
@@ -138,6 +186,11 @@ final class ChatViewModel: ObservableObject {
             )
             usageRepository.recordResult(result)
 
+            // Record managed key usage
+            if resolved.isManaged {
+                subscriptionManager.recordManagedKeyAction()
+            }
+
         } catch {
             errorMessage = error.localizedDescription
             let errorMsg = ChatMessage(role: .system, text: "Error: \(error.localizedDescription)")
@@ -152,14 +205,13 @@ final class ChatViewModel: ObservableObject {
     private func processFollowUp(prompt: String) async {
         isProcessing = true
         errorMessage = nil
+        quotaExhausted = false
 
         do {
             let provider = configManager.selectedProvider
             let model = configManager.selectedModel
 
-            guard let apiKey = keychain.getAPIKey(for: provider) else {
-                throw AIServiceError.noAPIKey(provider: provider)
-            }
+            let resolved = try resolveAPIKey(for: provider)
 
             let contextPrompt = buildContextualPrompt(newUserPrompt: prompt)
 
@@ -168,7 +220,7 @@ final class ChatViewModel: ObservableObject {
                 action: .freeform,
                 content: contextPrompt,
                 model: model.modelID,
-                apiKey: apiKey
+                apiKey: resolved.key
             )
 
             let assistantMessage = ChatMessage(
@@ -187,6 +239,72 @@ final class ChatViewModel: ObservableObject {
                 model: response.model
             )
             usageRepository.recordResult(result)
+
+            // Record managed key usage
+            if resolved.isManaged {
+                subscriptionManager.recordManagedKeyAction()
+            }
+
+        } catch {
+            errorMessage = error.localizedDescription
+            let errorMsg = ChatMessage(role: .system, text: "Error: \(error.localizedDescription)")
+            conversation.addMessage(errorMsg)
+        }
+
+        isProcessing = false
+    }
+
+    // MARK: - Private: Custom Prompt Processing
+
+    private func processCustomPrompt(fileURL: URL, customPrompt: CustomPrompt) async {
+        isProcessing = true
+        errorMessage = nil
+        quotaExhausted = false
+
+        do {
+            let content = try fileReader.readContent(at: fileURL)
+
+            guard !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                throw FileProcessorError.emptyFile(fileURL.lastPathComponent)
+            }
+
+            conversation.fileContent = content
+
+            let provider = configManager.selectedProvider
+            let model = configManager.selectedModel
+
+            let resolved = try resolveAPIKey(for: provider)
+
+            let fullPrompt = customPrompt.buildPrompt(with: content)
+
+            let service = serviceFactory.service(for: provider)
+            let response = try await service.sendRequest(
+                action: .freeform,
+                content: fullPrompt,
+                model: model.modelID,
+                apiKey: resolved.key
+            )
+
+            let assistantMessage = ChatMessage(
+                role: .assistant,
+                text: response.text,
+                tokensUsed: response.totalTokens,
+                model: response.model
+            )
+            conversation.addMessage(assistantMessage)
+
+            let result = ProcessingResult(
+                action: .freeform,
+                sourceFile: fileURL.lastPathComponent,
+                outputFile: "chat",
+                tokensUsed: response.totalTokens,
+                model: response.model
+            )
+            usageRepository.recordResult(result)
+
+            if resolved.isManaged {
+                subscriptionManager.recordManagedKeyAction()
+            }
 
         } catch {
             errorMessage = error.localizedDescription
